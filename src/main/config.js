@@ -1,0 +1,57 @@
+'use strict';
+const path = require('path');
+
+/* ------------------------------------------------------------------
+   Curvy brand + app-wide configuration.
+   Change the values in BRAND to re-skin the whole browser.
+------------------------------------------------------------------- */
+const BRAND = {
+  name: 'Curvy',
+  tagline: 'Fast. Private. Yours.',
+  // Convezy brand palette
+  accent: '#4F46E5',
+  accentHover: '#4338CA',
+  accentSoft: '#818CF8',
+  rail: '#1E1B4B',
+  railIcon: '#C7D2FE',
+  website: 'https://nisar.me'
+};
+
+const PATHS = {
+  root: path.join(__dirname, '..', '..'),
+  ui: path.join(__dirname, '..', 'renderer', 'ui'),
+  pages: path.join(__dirname, '..', 'renderer', 'pages'),
+  preload: path.join(__dirname, '..', 'preload'),
+  assets: path.join(__dirname, '..', 'assets')
+};
+
+const SEARCH_ENGINES = {
+  google: { name: 'Google', url: 'https://www.google.com/search?q=%s' },
+  duckduckgo: { name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=%s' },
+  bing: { name: 'Bing', url: 'https://www.bing.com/search?q=%s' },
+  brave: { name: 'Brave Search', url: 'https://search.brave.com/search?q=%s' },
+  startpage: { name: 'Startpage', url: 'https://www.startpage.com/sp/search?q=%s' }
+};
+
+const DEFAULT_SETTINGS = {
+  searchEngine: 'google',
+  homepage: 'curvy://newtab',
+  startup: 'restore',            // 'newtab' | 'restore' | 'homepage'
+  theme: 'dark',                 // 'dark' | 'light'
+  showBookmarksBar: true,
+  blockAds: true,
+  blockTrackers: true,
+  blockThirdPartyCookies: true,
+  doNotTrack: true,
+  clearOnExit: false,
+  httpsOnly: false,
+  tabSleep: true,
+  tabSleepMinutes: 20,
+  askBeforeDownload: false,
+  adblockAllowlist: [],
+  customFilterUrl: 'https://easylist.to/easylist/easylist.txt'
+};
+
+const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about'];
+
+module.exports = { BRAND, PATHS, SEARCH_ENGINES, DEFAULT_SETTINGS, INTERNAL_PAGES };

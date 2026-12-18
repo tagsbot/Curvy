@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Settings</title><link rel="stylesheet" href="pages.css"></head>
+<body><div class="wrap">
+  <h1>Settings</h1>
+  <p class="sub" id="ver">—</p>
+
+  <div class="section-title">Startup &amp; search</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">On startup</div><div class="hint">What Curvy opens when it launches</div></div>
+      <select id="startup"><option value="newtab">New tab page</option><option value="restore">Reopen last tabs</option><option value="homepage">Open homepage</option></select></div>
+    <div class="field"><div><div class="lab">Homepage</div><div class="hint">Used by the home button</div></div>
+      <input type="text" id="homepage" style="min-width:260px"></div>
+    <div class="field"><div><div class="lab">Search engine</div><div class="hint">Used for address-bar searches</div></div>
+      <select id="engine"></select></div>
+  </div>
+
+  <div class="section-title">Privacy &amp; blocking</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Block ads</div><div class="hint" id="rulecount">—</div></div><input type="checkbox" class="sw" id="blockAds"></div>
+    <div class="field"><div><div class="lab">Block trackers</div><div class="hint">Analytics, pixels, session recorders</div></div><input type="checkbox" class="sw" id="blockTrackers"></div>
+    <div class="field"><div><div class="lab">Block third-party cookies</div><div class="hint">Stops cross-site cookie tracking</div></div><input type="checkbox" class="sw" id="blockThirdPartyCookies"></div>
+    <div class="field"><div><div class="lab">Send "Do Not Track"</div><div class="hint">Adds DNT and Global Privacy Control headers</div></div><input type="checkbox" class="sw" id="doNotTrack"></div>
+    <div class="field"><div><div class="lab">Clear history &amp; cookies on exit</div><div class="hint">Fresh start every launch</div></div><input type="checkbox" class="sw" id="clearOnExit"></div>
+    <div class="field"><div><div class="lab">Filter lists</div><div class="hint" id="filterinfo">—</div></div><button class="btn ghost" id="updatefilters">Update now</button></div>
+  </div>
+
+  <div class="section-title">VPN / proxy</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Status</div><div class="hint" id="vpninfo">—</div></div><button class="btn ghost" id="checkip">Check my IP</button></div>
+    <div class="field"><div><div class="lab">Free servers</div><div class="hint">Find and connect to a free public SOCKS5 proxy</div></div><button class="btn" id="scan">Find servers</button></div>
+    <div id="srvlist"></div>
+    <div class="field"><div><div class="lab">Turn off</div><div class="hint">Use a direct connection</div></div><button class="btn ghost" id="vpnoff">Disconnect</button></div>
+  </div>
+
+  <div class="section-title">Performance</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Sleep inactive tabs</div><div class="hint">Frees RAM; the tab reloads when you return</div></div><input type="checkbox" class="sw" id="tabSleep"></div>
+    <div class="field"><div><div class="lab">Sleep after</div><div class="hint">Minutes of inactivity</div></div>
+      <input type="number" id="tabSleepMinutes" min="2" max="240" style="min-width:90px"></div>
+  </div>
+
+  <div class="section-title">Appearance</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Show bookmarks bar</div><div class="hint">Ctrl+B toggles it anytime</div></div><input type="checkbox" class="sw" id="showBookmarksBar"></div>
+  </div>
+
+  <div class="section-title">Clear browsing data</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Delete now</div><div class="hint">History, cookies and cached files</div></div>
+      <button class="btn danger" id="cleardata">Clear data</button></div>
+  </div>
+</div><script src="settings.js"></script></body></html>

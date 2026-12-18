@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'">
+<title>New tab</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+body{display:flex;align-items:center;justify-content:center;background:
+  radial-gradient(900px 480px at 50% -10%, rgba(79,70,229,.28), transparent 70%), var(--bg)}
+.dial{width:100%;max-width:780px;padding:0 24px 60px;text-align:center}
+.logo{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:26px}
+.logo svg{width:40px;height:40px;color:var(--accent);stroke-width:3}
+.logo b{font-size:30px;font-weight:600;letter-spacing:-.6px}
+.searchbox{display:flex;align-items:center;gap:10px;height:50px;background:var(--bg-2);
+  border:1px solid var(--line);border-radius:25px;padding:0 20px;margin-bottom:38px;transition:.15s}
+.searchbox:focus-within{border-color:var(--accent);background:var(--bg-3)}
+.searchbox input{flex:1;background:none;border:0;outline:none;color:var(--text);font-size:15px}
+.searchbox svg{color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-bottom:34px}
+.tile{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;padding:16px 8px 12px;
+  cursor:pointer;transition:.13s;display:flex;flex-direction:column;align-items:center;gap:9px}
+.tile:hover{background:var(--bg-3);transform:translateY(-2px);border-color:var(--accent)}
+.tile .av{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--accent-2),var(--accent));color:#fff;font-weight:700;font-size:16px;text-transform:uppercase}
+.tile .nm{font-size:11.5px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+</style></head>
+<body>
+<div class="dial">
+  <div class="logo">
+    <svg viewBox="0 0 32 32"><path d="M26 9c-6-5-14-3-17 3s1 13 8 12c5-1 7-4 7-4"/></svg>
+    <b>Curvy</b>
+  </div>
+  <form class="searchbox" id="f">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" placeholder="Search the web" autocomplete="off" autofocus>
+  </form>
+  <div class="tiles" id="tiles"></div>
+  <div class="stats" id="stats"></div>
+</div>
+<script src="newtab.js"></script>
+</body></html>

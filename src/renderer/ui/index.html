@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https: http:; style-src 'self' 'unsafe-inline'">
+<title>Curvy</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+
+<!-- ============================ TOP CHROME ============================ -->
+<div id="chrome">
+
+  <!-- tab strip -->
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="newtab" class="icon-btn" title="New tab (Ctrl+T)">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <div id="drag-space"></div>
+    <div id="wincontrols">
+      <button id="min" class="win-btn" title="Minimize"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button id="max" class="win-btn" title="Maximize"><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button id="closewin" class="win-btn danger" title="Close"><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </div>
+
+  <!-- toolbar -->
+  <div id="toolbar">
+    <button id="back" class="icon-btn" title="Back (Alt+Left)"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="forward" class="icon-btn" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button id="reload" class="icon-btn" title="Reload (Ctrl+R)">
+      <svg viewBox="0 0 24 24" id="reload-icon"><path d="M20 11a8 8 0 10-.6 4M20 5v6h-6"/></svg>
+    </button>
+    <button id="home" class="icon-btn" title="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg></button>
+
+    <div id="omnibox">
+      <button id="shield" class="omni-btn" title="Tracker &amp; ad blocking">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>
+        <span id="blockcount">0</span>
+      </button>
+      <input id="address" type="text" spellcheck="false" autocomplete="off" placeholder="Search or enter address">
+      <button id="reader" class="omni-btn" title="Reading mode"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg></button>
+      <button id="darkmode" class="omni-btn" title="Force dark page"><svg viewBox="0 0 24 24"><path d="M20 14a8 8 0 01-10-10 8 8 0 1010 10z"/></svg></button>
+      <button id="star" class="omni-btn" title="Bookmark (Ctrl+D)"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/></svg></button>
+    </div>
+
+    <button id="vpn-btn" class="pill" title="Free VPN / proxy">
+      <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/></svg>
+      <span id="vpn-label">VPN</span>
+    </button>
+    <button id="menu-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+
+  <!-- bookmarks bar -->
+  <div id="bookmarksbar"></div>
+
+  <!-- find bar -->
+  <div id="findbar">
+    <svg viewBox="0 0 24 24" class="find-ico"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="find-input" type="text" placeholder="Find on page" spellcheck="false">
+    <button id="find-prev" class="icon-btn sm" title="Previous"><svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
+    <button id="find-next" class="icon-btn sm" title="Next"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <button id="find-close" class="icon-btn sm" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+</div>
+
+<!-- ============================== BODY =============================== -->
+<div id="lower">
+  <!-- Opera-style sidebar -->
+  <div id="sidebar">
+    <div class="side-logo" title="Curvy"><svg viewBox="0 0 32 32"><path d="M26 9c-6-5-14-3-17 3s1 13 8 12c5-1 7-4 7-4" stroke-width="3.2"/></svg></div>
+    <button class="side-btn" data-page="newtab" title="Speed dial"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+    <button class="side-btn" id="side-bookmarks" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>
+    <button class="side-btn" data-page="history" title="History"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></button>
+    <button class="side-btn" data-page="downloads" title="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg></button>
+    <button class="side-btn" id="side-vpn" title="VPN"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
+    <div class="side-spacer"></div>
+    <button class="side-btn" id="side-private" title="New private window"><svg viewBox="0 0 24 24"><path d="M3 11h18M6 11l1.5-4h9L18 11M7 15h3M14 15h3"/><circle cx="7.5" cy="15" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
+    <button class="side-btn" data-page="settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+  </div>
+  <div id="page-space"></div>
+</div>
+
+<!-- ============================= OVERLAYS ============================ -->
+<div id="scrim"></div>
+
+<div id="suggestions" class="panel"></div>
+
+<div id="menu" class="panel">
+  <div class="menu-row" data-act="newtab"><span>New tab</span><kbd>Ctrl T</kbd></div>
+  <div class="menu-row" data-act="newwindow"><span>New window</span><kbd>Ctrl N</kbd></div>
+  <div class="menu-row" data-act="private"><span>New private window</span><kbd>Ctrl ⇧ N</kbd></div>
+  <div class="menu-sep"></div>
+  <div class="menu-row" data-act="bookmarks"><span>Bookmarks</span></div>
+  <div class="menu-row" data-act="history"><span>History</span><kbd>Ctrl H</kbd></div>
+  <div class="menu-row" data-act="downloads"><span>Downloads</span><kbd>Ctrl J</kbd></div>
+  <div class="menu-sep"></div>
+  <div class="menu-row zoom-row">
+    <span>Zoom</span>
+    <span class="zoom-ctl">
+      <button data-act="zoomout">−</button><b id="zoomval">100%</b><button data-act="zoomin">+</button>
+    </span>
+  </div>
+  <div class="menu-row" data-act="find"><span>Find on page</span><kbd>Ctrl F</kbd></div>
+  <div class="menu-row" data-act="reader"><span>Reading mode</span></div>
+  <div class="menu-row" data-act="shot"><span>Full-page screenshot</span><kbd>Ctrl ⇧ S</kbd></div>
+  <div class="menu-row" data-act="print"><span>Print</span><kbd>Ctrl P</kbd></div>
+  <div class="menu-row" data-act="save"><span>Save page</span><kbd>Ctrl S</kbd></div>
+  <div class="menu-sep"></div>
+  <div class="menu-row" data-act="bmbar"><span>Show bookmarks bar</span><kbd>Ctrl B</kbd></div>
+  <div class="menu-row" data-act="settings"><span>Settings</span></div>
+  <div class="menu-row" data-act="devtools"><span>Developer tools</span><kbd>F12</kbd></div>
+  <div class="menu-sep"></div>
+  <div class="menu-row" data-act="about"><span>About Curvy</span></div>
+</div>
+
+<div id="shieldpanel" class="panel">
+  <div class="panel-head">
+    <strong>Shield</strong>
+    <span id="shield-host" class="muted"></span>
+  </div>
+  <div class="stat-row"><span id="shield-count">0</span><span class="muted">blocked on this page</span></div>
+  <label class="switch-row"><span>Block ads</span><input type="checkbox" id="sw-ads"></label>
+  <label class="switch-row"><span>Block trackers</span><input type="checkbox" id="sw-trackers"></label>
+  <label class="switch-row"><span>Block 3rd-party cookies</span><input type="checkbox" id="sw-cookies"></label>
+  <div class="panel-sep"></div>
+  <label class="switch-row"><span>Allow ads on this site</span><input type="checkbox" id="sw-allowsite"></label>
+  <div class="panel-foot">
+    <button id="btn-updatefilters" class="btn ghost">Update filter list</button>
+    <span id="filter-info" class="muted tiny"></span>
+  </div>
+</div>
+
+<div id="vpnpanel" class="panel">
+  <div class="panel-head"><strong>VPN / Proxy</strong><span id="vpn-state" class="badge off">Off</span></div>
+  <p class="muted tiny" id="vpn-note">Free public proxies change your IP. They are run by strangers — great for unblocking, not for banking.</p>
+  <div class="seg">
+    <button class="seg-btn" data-mode="off">Off</button>
+    <button class="seg-btn" data-mode="free">Free</button>
+    <button class="seg-btn" data-mode="tor">Tor</button>
+    <button class="seg-btn" data-mode="custom">Custom</button>
+  </div>
+  <div id="vpn-free" class="vpn-sec">
+    <button id="vpn-scan" class="btn">Find free servers</button>
+    <div id="vpn-progress" class="muted tiny"></div>
+    <div id="vpn-list"></div>
+  </div>
+  <div id="vpn-custom" class="vpn-sec">
+    <div class="field-row">
+      <select id="vpn-type"><option value="socks5">SOCKS5</option><option value="socks4">SOCKS4</option><option value="http">HTTP</option></select>
+      <input id="vpn-host" placeholder="host or IP">
+      <input id="vpn-port" placeholder="port" style="max-width:72px">
+    </div>
+    <button id="vpn-connect" class="btn">Connect</button>
+  </div>
+  <div class="panel-foot">
+    <button id="vpn-checkip" class="btn ghost">Check my IP</button>
+    <span id="vpn-ip" class="muted tiny"></span>
+  </div>
+</div>
+
+<div id="bmpanel" class="panel">
+  <div class="panel-head"><strong>Bookmarks</strong><button id="bm-manage" class="btn ghost tiny">Manage</button></div>
+  <div id="bm-list"></div>
+</div>
+
+<div id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

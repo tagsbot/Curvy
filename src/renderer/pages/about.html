@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>About Curvy</title><link rel="stylesheet" href="pages.css">
+<style>
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.hero svg{width:52px;height:52px;color:var(--accent);stroke-width:3}
+.hero h1{font-size:34px;margin:0}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:18px}
+.f{background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:15px}
+.f b{display:block;font-size:13px;margin-bottom:4px}
+.f span{font-size:12px;color:var(--muted);line-height:1.6}
+</style></head>
+<body><div class="wrap">
+  <div class="hero">
+    <svg viewBox="0 0 32 32"><path d="M26 9c-6-5-14-3-17 3s1 13 8 12c5-1 7-4 7-4"/></svg>
+    <div><h1>Curvy</h1><p class="sub" id="tag" style="margin:2px 0 0">—</p></div>
+  </div>
+  <p class="sub" id="ver"></p>
+  <div class="feat">
+    <div class="f"><b>Built-in ad &amp; tracker blocker</b><span>Blocks ad networks, analytics and session recorders before they load — no extension needed.</span></div>
+    <div class="f"><b>Free VPN / proxy</b><span>Change your IP through free public SOCKS5 servers, your own proxy, or the Tor network.</span></div>
+    <div class="f"><b>Tab sleeping</b><span>Idle tabs are suspended to free RAM and reload instantly when you come back.</span></div>
+    <div class="f"><b>Reading mode</b><span>Strips a page down to clean text and images for distraction-free reading.</span></div>
+    <div class="f"><b>Private windows</b><span>Separate session with nothing written to disk, cleared when the window closes.</span></div>
+    <div class="f"><b>Zero telemetry</b><span>Curvy sends no usage data anywhere. Your history stays on your machine.</span></div>
+  </div>
+</div><script src="about.js"></script></body></html>

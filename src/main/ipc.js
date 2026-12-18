@@ -1,0 +1,217 @@
+'use strict';
+const { ipcMain, app, shell, session, dialog, webContents } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const { BRAND, SEARCH_ENGINES } = require('./config');
+const store = require('./store');
+const blocker = require('./blocker');
+const vpn = require('./vpn');
+const tabsmod = require('./tabs');
+
+function win(event) {
+  return tabsmod.windowFor(event.sender) || tabsmod.focusedWindow();
+}
+function activeTab(event) {
+  const w = win(event);
+  return w ? w.activeTab : null;
+}
+function broadcastAll(channel, payload) {
+  for (const wc of webContents.getAllWebContents()) {
+    if (!wc.isDestroyed()) { try { wc.send(channel, payload); } catch (e) {} }
+  }
+}
+function refreshAll() {
+  for (const w of tabsmod.allWindows()) w.broadcast();
+}
+
+function register() {
+  /* ----------------------------- tabs ----------------------------- */
+  ipcMain.handle('tab:new', (e, url, background) => { const w = win(e); w && w.newTab(url, { background }); });
+  ipcMain.handle('tab:close', (e, id) => { const w = win(e); w && w.closeTab(id || (w.activeId)); });
+  ipcMain.handle('tab:activate', (e, id) => { const w = win(e); w && w.activate(id); });
+  ipcMain.handle('tab:move', (e, id, index) => { const w = win(e); w && w.moveTab(id, index); });
+  ipcMain.handle('tab:reopen', (e) => { const w = win(e); w && w.reopenClosed(); });
+  ipcMain.handle('tab:cycle', (e, dir) => { const w = win(e); w && w.cycleTab(dir); });
+  ipcMain.handle('tab:sleep', (e, id) => {
+    const w = win(e); if (!w) return;
+    const t = w.tabs.get(id || w.activeId); t && t.sleepNow();
+  });
+  ipcMain.handle('tab:mute', (e, id) => {
+    const w = win(e); if (!w) return;
+    const t = w.tabs.get(id || w.activeId); if (t) { t.setMuted(!t.muted); w.broadcast(); }
+  });
+  ipcMain.handle('tab:dark', (e) => {
+    const t = activeTab(e); if (!t) return;
+    t.applyDarkMode(!t.darkMode);
+    const w = win(e); w && w.broadcast();
+  });
+  ipcMain.handle('tab:reader', (e) => {
+    const t = activeTab(e); if (!t) return;
+    t.toggleReader();
+    const w = win(e); w && w.broadcast();
+  });
+  ipcMain.handle('tab:pin', (e, id) => {
+    const w = win(e); if (!w) return;
+    const t = w.tabs.get(id || w.activeId); if (t) { t.pinned = !t.pinned; w.broadcast(); }
+  });
+  ipcMain.handle('tab:duplicate', (e, id) => {
+    const w = win(e); if (!w) return;
+    const t = w.tabs.get(id || w.activeId); if (t) w.newTab(t.url, { background: true });
+  });
+
+  /* -------------------------- navigation -------------------------- */
+  ipcMain.handle('nav:go', (e, input) => { const t = activeTab(e); t && t.navigate(input); });
+  ipcMain.handle('nav:back', (e) => { const t = activeTab(e); t && t.back(); });
+  ipcMain.handle('nav:forward', (e) => { const t = activeTab(e); t && t.forward(); });
+  ipcMain.handle('nav:reload', (e, hard) => { const t = activeTab(e); t && t.reload(hard); });
+  ipcMain.handle('nav:stop', (e) => { const t = activeTab(e); t && t.stop(); });
+  ipcMain.handle('nav:home', (e) => { const t = activeTab(e); t && t.navigate(store.getSettings().homepage); });
+  ipcMain.handle('nav:zoom', (e, delta) => { const t = activeTab(e); return t ? t.setZoom(delta) : 100; });
+
+  /* ------------------------------ ui ------------------------------ */
+  ipcMain.handle('ui:chrome', (e, metrics) => { const w = win(e); w && w.setChrome(metrics); });
+  ipcMain.handle('ui:overlay', (e, on) => { const w = win(e); w && w.setOverlay(on); });
+  ipcMain.handle('ui:find', (e, text, opts) => { const w = win(e); w && w.find(text, opts); });
+  ipcMain.handle('ui:find-open', (e, open) => {
+    const w = win(e); if (!w) return;
+    w.findOpen = !!open;
+    if (!open) w.stopFind();
+    w.layout();
+  });
+  ipcMain.handle('ui:devtools', (e) => {
+    const t = activeTab(e);
+    if (t && !t.sleeping) t.webContents.openDevTools({ mode: 'bottom' });
+  });
+  ipcMain.handle('ui:print', (e) => { const t = activeTab(e); t && !t.sleeping && t.webContents.print(); });
+  ipcMain.handle('ui:screenshot', (e, full) => { const w = win(e); return w ? w.screenshot(full) : { ok: false }; });
+  ipcMain.handle('ui:save-page', (e) => { const w = win(e); w && w.savePage(); });
+
+  /* ---------------------------- window ---------------------------- */
+  ipcMain.handle('win:minimize', (e) => { const w = win(e); w && w.win.minimize(); });
+  ipcMain.handle('win:maximize', (e) => {
+    const w = win(e); if (!w) return;
+    w.win.isMaximized() ? w.win.unmaximize() : w.win.maximize();
+  });
+  ipcMain.handle('win:close', (e) => { const w = win(e); w && w.win.close(); });
+  ipcMain.handle('win:new', (e, priv) => { tabsmod.createWindow({ incognito: !!priv }); });
+
+  /* --------------------------- bookmarks -------------------------- */
+  ipcMain.handle('bookmark:toggle', (e) => {
+    const t = activeTab(e); if (!t) return false;
+    const on = store.isBookmarked(t.url);
+    on ? store.removeBookmark(t.url) : store.addBookmark({ url: t.url, title: t.title });
+    refreshAll();
+    broadcastAll('curvy:bookmarks', store.getBookmarks());
+    return !on;
+  });
+  ipcMain.handle('bookmark:list', () => store.getBookmarks());
+  ipcMain.handle('bookmark:add', (e, bm) => { store.addBookmark(bm); refreshAll(); broadcastAll('curvy:bookmarks', store.getBookmarks()); return store.getBookmarks(); });
+  ipcMain.handle('bookmark:remove', (e, idOrUrl) => {
+    const list = store.removeBookmark(idOrUrl);
+    refreshAll();
+    broadcastAll('curvy:bookmarks', list);
+    return list;
+  });
+
+  /* ---------------------------- history --------------------------- */
+  ipcMain.handle('history:list', (e, q) => {
+    const list = store.getHistory();
+    if (!q) return list.slice(0, 500);
+    const needle = String(q).toLowerCase();
+    return list.filter((h) => (h.title || '').toLowerCase().includes(needle) || h.url.toLowerCase().includes(needle)).slice(0, 500);
+  });
+  ipcMain.handle('history:remove', (e, key) => store.removeHistory(key));
+  ipcMain.handle('history:clear', () => { store.clearHistory(); return []; });
+
+  /* --------------------------- downloads -------------------------- */
+  ipcMain.handle('downloads:list', () => store.getDownloads());
+  ipcMain.handle('downloads:clear', () => { store.clearDownloads(); broadcastAll('curvy:downloads', []); return []; });
+  ipcMain.handle('download:open', (e, file) => shell.openPath(file));
+  ipcMain.handle('download:show', (e, file) => shell.showItemInFolder(file));
+
+  /* ---------------------------- settings -------------------------- */
+  ipcMain.handle('settings:get', () => ({
+    settings: store.getSettings(),
+    engines: SEARCH_ENGINES,
+    brand: BRAND,
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    blocker: blocker.stats(),
+    vpn: vpn.status(),
+    userData: app.getPath('userData')
+  }));
+  ipcMain.handle('settings:set', (e, patch) => {
+    const s = store.setSettings(patch);
+    refreshAll();
+    broadcastAll('curvy:settings', s);
+    return s;
+  });
+
+  /* -------------------------- suggestions ------------------------- */
+  ipcMain.handle('suggest', (e, q) => store.suggest(q));
+  ipcMain.handle('topsites', () => store.getTopSites(10));
+
+  /* ---------------------------- privacy --------------------------- */
+  ipcMain.handle('privacy:clear', async (e, what) => {
+    const opts = what || { history: true, cookies: true, cache: true };
+    if (opts.history) store.clearHistory();
+    if (opts.downloads) store.clearDownloads();
+    const storages = [];
+    if (opts.cookies) storages.push('cookies');
+    if (opts.cache) storages.push('filesystem', 'indexdb', 'localstorage', 'shadercache', 'websql', 'serviceworkers', 'cachestorage');
+    try {
+      if (storages.length) await session.defaultSession.clearStorageData({ storages });
+      if (opts.cache) await session.defaultSession.clearCache();
+    } catch (err) { /* ignore */ }
+    refreshAll();
+    return { ok: true };
+  });
+
+  /* ---------------------------- adblock --------------------------- */
+  ipcMain.handle('adblock:stats', () => blocker.stats());
+  ipcMain.handle('adblock:toggle-site', (e, host, allow) => {
+    const list = blocker.toggleSite(host, allow);
+    const t = activeTab(e);
+    if (t && !t.sleeping) t.reload();
+    refreshAll();
+    return list;
+  });
+  ipcMain.handle('adblock:update', async () => {
+    const r = await blocker.updateFilters();
+    refreshAll();
+    return r;
+  });
+
+  /* ------------------------------ vpn ----------------------------- */
+  ipcMain.handle('vpn:status', () => vpn.status());
+  ipcMain.handle('vpn:set', async (e, mode, cfg) => {
+    const r = await vpn.setMode(mode, cfg);
+    refreshAll();
+    return r;
+  });
+  ipcMain.handle('vpn:find', async (e, type) => {
+    const sender = e.sender;
+    const list = await vpn.findWorking(type || 'socks5', 5, (p) => {
+      if (!sender.isDestroyed()) sender.send('curvy:vpn-progress', p);
+    });
+    return list;
+  });
+  ipcMain.handle('vpn:ip', () => vpn.currentIP());
+
+  /* ------------------------------ app ----------------------------- */
+  ipcMain.handle('app:info', () => ({
+    name: BRAND.name,
+    tagline: BRAND.tagline,
+    version: app.getVersion(),
+    electron: process.versions.electron,
+    chrome: process.versions.chrome,
+    node: process.versions.node,
+    brand: BRAND
+  }));
+  ipcMain.handle('app:open-external', (e, url) => {
+    if (/^https?:/i.test(url)) shell.openExternal(url);
+  });
+}
+
+module.exports = { register, broadcastAll, refreshAll };
