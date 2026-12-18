@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.0.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.0.0-portable.exe` — runs without installing
+   * `Curvy-1.1.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.1.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -34,6 +34,23 @@ If the Actions tab shows no run yet, open it, pick **Build Windows installer** o
 - Find in page, zoom, print, save page, full-page screenshot
 - Session restore, private windows, right-click context menus
 - Speed-dial new tab page built from your most visited sites
+
+### Video downloader
+A download button appears in the toolbar as soon as a video is detected on the page.
+
+| Video type | How Curvy handles it |
+|---|---|
+| Direct `.mp4` / `.webm` files | Downloaded by the browser itself, with cookies — instant |
+| HLS / DASH streams (`.m3u8`, `.mpd`) | Segments fetched and merged into one MP4 |
+| YouTube, Vimeo, TikTok, Instagram, Facebook, X, Reddit, Twitch and ~1800 more | Handled by **yt-dlp** — pick Best / 1080p / 720p / MP3 |
+| Netflix, Prime Video, Disney+ and other DRM services | Not possible — the video is encrypted (no browser can do this) |
+
+ffmpeg is bundled with the installer. The yt-dlp helper is downloaded automatically from its
+official GitHub release the first time you use it (a few MB), and can be updated or switched
+off in **Settings → Video downloader**.
+
+> Downloading videos you don't own may breach a site's terms of service or copyright.
+> What you download is your responsibility.
 
 ### Privacy & blocking
 - **Ad & tracker blocker** — 250+ built-in rules, plus optional EasyList download for thousands more
@@ -103,6 +120,7 @@ src/
     tabs.js        window + tab manager (WebContentsView based)
     blocker.js     ad/tracker blocking engine
     blocklist.json built-in filter list
+    media.js       video detection + download engines (direct / ffmpeg / yt-dlp)
     vpn.js         proxy / free-server / Tor engine
     store.js       JSON storage (settings, history, bookmarks, downloads, session)
     ipc.js         all IPC handlers

@@ -46,6 +46,19 @@ function paintVPN(v) {
   bind('tabSleep', 'tabSleep', 'check');
   bind('tabSleepMinutes', 'tabSleepMinutes', 'number');
   bind('showBookmarksBar', 'showBookmarksBar', 'check');
+  bind('videoDownloader', 'videoDownloader', 'check');
+  bind('ytdlpEnabled', 'ytdlpEnabled', 'check');
+
+  const helper = await api.mediaHelper();
+  document.getElementById('helperinfo').textContent = helper.installed
+    ? 'Installed' + (helper.ffmpeg ? ' · ffmpeg bundled' : ' · ffmpeg missing')
+    : 'Not installed yet — downloads automatically the first time you use it';
+  document.getElementById('updatehelper').onclick = async (e) => {
+    e.target.textContent = 'Updating…';
+    const r = await api.mediaUpdateHelper();
+    e.target.textContent = 'Update helper';
+    document.getElementById('helperinfo').textContent = r.ok ? (r.note || 'Up to date') : ('Failed: ' + r.error);
+  };
 
   const st = S.blocker || {};
   document.getElementById('rulecount').textContent =

@@ -70,6 +70,13 @@ contextBridge.exposeInMainWorld('curvy', {
   vpnFind: (type) => invoke('vpn:find', type),
   vpnIP: () => invoke('vpn:ip'),
 
+  /* video downloader */
+  mediaList: () => invoke('media:list'),
+  mediaDownload: (item, quality) => invoke('media:download', item, quality),
+  mediaHelper: () => invoke('media:helper'),
+  mediaUpdateHelper: () => invoke('media:update-helper'),
+  mediaCancel: (id) => invoke('media:cancel', id),
+
   appInfo: () => invoke('app:info'),
   openExternal: (url) => invoke('app:open-external', url),
 
@@ -84,5 +91,6 @@ contextBridge.exposeInMainWorld('curvy', {
   onToggleBookmarksBar: (fn) => on('curvy:toggle-bookmarks-bar', fn),
   onEscape: (fn) => on('curvy:escape', fn),
   onVpnProgress: (fn) => on('curvy:vpn-progress', fn),
-  onDownloads: (fn) => on('curvy:downloads', fn)
+  onDownloads: (fn) => on('curvy:downloads', fn),
+  onMediaProgress: (fn) => on('curvy:media-progress', fn)
 });

@@ -35,6 +35,13 @@
     <div class="field"><div><div class="lab">Turn off</div><div class="hint">Use a direct connection</div></div><button class="btn ghost" id="vpnoff">Disconnect</button></div>
   </div>
 
+  <div class="section-title">Video downloader</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Detect videos on pages</div><div class="hint">Shows a download button when a video is playing</div></div><input type="checkbox" class="sw" id="videoDownloader"></div>
+    <div class="field"><div><div class="lab">yt-dlp helper</div><div class="hint" id="helperinfo">—</div></div><button class="btn ghost" id="updatehelper">Update helper</button></div>
+    <div class="field"><div><div class="lab">Allow yt-dlp for sites like YouTube</div><div class="hint">Downloads a small open-source helper on first use</div></div><input type="checkbox" class="sw" id="ytdlpEnabled"></div>
+  </div>
+
   <div class="section-title">Performance</div>
   <div class="card">
     <div class="field"><div><div class="lab">Sleep inactive tabs</div><div class="hint">Frees RAM; the tab reloads when you return</div></div><input type="checkbox" class="sw" id="tabSleep"></div>

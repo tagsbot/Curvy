@@ -45,6 +45,10 @@
       <button id="star" class="omni-btn" title="Bookmark (Ctrl+D)"><svg viewBox="0 0 24 24"><path d="M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/></svg></button>
     </div>
 
+    <button id="media-btn" class="pill media" title="Download video from this page">
+      <svg viewBox="0 0 24 24"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg>
+      <span id="media-count">0</span>
+    </button>
     <button id="vpn-btn" class="pill" title="Free VPN / proxy">
       <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/></svg>
       <span id="vpn-label">VPN</span>
@@ -157,6 +161,15 @@
   <div class="panel-foot">
     <button id="vpn-checkip" class="btn ghost">Check my IP</button>
     <span id="vpn-ip" class="muted tiny"></span>
+  </div>
+</div>
+
+<div id="mediapanel" class="panel">
+  <div class="panel-head"><strong>Download video</strong><span id="media-host" class="muted tiny"></span></div>
+  <div id="media-list"></div>
+  <div class="panel-foot">
+    <span id="media-helper" class="muted tiny"></span>
+    <button id="media-update" class="btn ghost tiny">Update helper</button>
   </div>
 </div>
 

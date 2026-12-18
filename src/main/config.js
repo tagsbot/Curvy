@@ -48,6 +48,8 @@ const DEFAULT_SETTINGS = {
   tabSleep: true,
   tabSleepMinutes: 20,
   askBeforeDownload: false,
+  videoDownloader: true,
+  ytdlpEnabled: true,
   adblockAllowlist: [],
   customFilterUrl: 'https://easylist.to/easylist/easylist.txt'
 };

@@ -6,6 +6,7 @@ const { BRAND, PATHS, INTERNAL_PAGES } = require('./config');
 const store = require('./store');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
+const media = require('./media');
 const tabsmod = require('./tabs');
 const ipc = require('./ipc');
 
@@ -57,6 +58,21 @@ function registerInternalProtocol() {
 function wireDownloads(ses) {
   ses.on('will-download', (event, item, webContents) => {
     const id = Date.now() + '-' + Math.round(Math.random() * 1e5);
+
+    // save straight to the Downloads folder unless the user wants to be asked
+    if (!store.getSettings().askBeforeDownload) {
+      try {
+        const dir = app.getPath('downloads');
+        fs.mkdirSync(dir, { recursive: true });
+        const original = item.getFilename() || 'download';
+        const ext = path.extname(original);
+        const base = path.basename(original, ext);
+        let target = path.join(dir, original);
+        let n = 1;
+        while (fs.existsSync(target)) target = path.join(dir, base + ' (' + (n++) + ')' + ext);
+        item.setSavePath(target);
+      } catch (e) { /* fall back to the system dialog */ }
+    }
     const record = {
       id,
       filename: item.getFilename(),
@@ -172,6 +188,10 @@ app.whenReady().then(async () => {
   ses.setSpellCheckerEnabled(true);
   blocker.attach(ses, (id, n) => {
     const w = tabsmod.allWindows().find((x) => [...x.tabs.values()].some((t) => t.wcId === id));
+    if (w) w.broadcastThrottled();
+  });
+  media.attach(ses, (wcId) => {
+    const w = tabsmod.allWindows().find((x) => [...x.tabs.values()].some((t) => t.wcId === wcId));
     if (w) w.broadcastThrottled();
   });
   vpn.track(ses);

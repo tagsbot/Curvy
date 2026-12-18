@@ -1,7 +1,7 @@
 {
   "name": "curvy-browser",
   "productName": "Curvy",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Curvy - a fast, private web browser with a built-in ad blocker and free VPN",
   "author": {
     "name": "Nisar",
@@ -23,7 +23,7 @@
   "build": {
     "appId": "me.nisar.curvy",
     "productName": "Curvy",
-    "copyright": "Copyright © 2026 Nisar",
+    "copyright": "Copyright \u00a9 2026 Nisar",
     "directories": {
       "output": "dist",
       "buildResources": "build"
@@ -36,8 +36,18 @@
     "win": {
       "icon": "build/icon.ico",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "artifactName": "${productName}-${version}-${arch}.${ext}"
     },
@@ -57,8 +67,16 @@
     },
     "linux": {
       "icon": "build/icon.png",
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Network"
-    }
+    },
+    "asarUnpack": [
+      "**/node_modules/ffmpeg-static/**"
+    ]
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
   }
 }

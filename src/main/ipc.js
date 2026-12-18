@@ -6,6 +6,7 @@ const { BRAND, SEARCH_ENGINES } = require('./config');
 const store = require('./store');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
+const media = require('./media');
 const tabsmod = require('./tabs');
 
 function win(event) {
@@ -198,6 +199,46 @@ function register() {
     return list;
   });
   ipcMain.handle('vpn:ip', () => vpn.currentIP());
+
+  /* ------------------------- video downloader ---------------------- */
+  ipcMain.handle('media:list', (e) => {
+    const w = win(e);
+    const t = w && w.activeTab;
+    if (!t || t.sleeping) return [];
+    return media.listFor(t.wcId, t.url, t.title);
+  });
+
+  ipcMain.handle('media:helper', () => media.helperStatus());
+  ipcMain.handle('media:update-helper', () => media.updateYtdlp());
+  ipcMain.handle('media:cancel', (e, id) => media.cancel(id));
+
+  ipcMain.handle('media:download', async (e, item, quality) => {
+    const w = win(e);
+    const t = w && w.activeTab;
+    const pageUrl = t ? t.url : '';
+    const sender = e.sender;
+    const notify = (p) => { if (!sender.isDestroyed()) sender.send('curvy:media-progress', p); };
+
+    if (!item) return { ok: false, error: 'Nothing to download' };
+
+    if (item.engine === 'yt-dlp' || item.kind === 'site') {
+      if (!store.getSettings().ytdlpEnabled) {
+        return { ok: false, error: 'The yt-dlp helper is turned off in Settings' };
+      }
+      return media.downloadWithYtdlp(item.url, quality || 'best', broadcastAll, notify);
+    }
+
+    if (item.engine === 'ffmpeg' || item.kind === 'hls' || item.kind === 'dash') {
+      return media.downloadStreamAuto(Object.assign({ title: t && t.title }, item), pageUrl, broadcastAll, notify);
+    }
+
+    // plain file: let the browser session download it (keeps cookies + our progress UI)
+    if (t && !t.sleeping) {
+      t.webContents.downloadURL(item.url);
+      return { ok: true, direct: true };
+    }
+    return { ok: false, error: 'No active tab' };
+  });
 
   /* ------------------------------ app ----------------------------- */
   ipcMain.handle('app:info', () => ({

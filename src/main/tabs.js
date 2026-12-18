@@ -5,6 +5,7 @@ const { BRAND, PATHS, SEARCH_ENGINES } = require('./config');
 const store = require('./store');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
+const media = require('./media');
 
 const windows = new Set();
 let seq = 0;
@@ -91,6 +92,7 @@ class Tab {
     wc.on('did-navigate', (e, url) => {
       this.url = url;
       blocker.resetCount(this.wcId);
+      media.clearTab(this.wcId);
       this.readerOn = false;
       if (!this.win.incognito && !url.startsWith('curvy://')) {
         store.addHistory({ url, title: this.title });
@@ -201,6 +203,7 @@ class Tab {
     this.win.detach(this);
     try { this.webContents.close(); } catch (e) {}
     blocker.forget(this.wcId);
+    media.clearTab(this.wcId);
     this.view = null;
     this.sleeping = true;
     this.win.broadcast();
@@ -219,6 +222,7 @@ class Tab {
       this.win.detach(this);
       try { this.webContents.close(); } catch (e) {}
       blocker.forget(this.wcId);
+      media.clearTab(this.wcId);
     }
     this.view = null;
   }
@@ -231,6 +235,7 @@ class Tab {
       canGoForward: nav.forward, sleeping: this.sleeping, pinned: this.pinned,
       muted: this.muted, audible: this.audible, darkMode: this.darkMode, readerOn: this.readerOn,
       blocked: this.view ? blocker.countFor(this.wcId) : 0,
+      mediaCount: this.view ? media.countFor(this.wcId, this.url) : 0,
       bookmarked: store.isBookmarked(this.url)
     };
   }
@@ -321,6 +326,7 @@ class CurvyWindow {
 
     if (incognito) {
       blocker.attach(this.session, (id, n) => this.onBlocked(id, n));
+      media.attach(this.session, () => this.broadcastThrottled());
       vpn.track(this.session);
     }
 

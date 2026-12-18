@@ -151,6 +151,10 @@ function renderToolbar() {
     ? '<path d="M6 6l12 12M18 6L6 18"/>'
     : '<path d="M20 11a8 8 0 10-.6 4M20 5v6h-6"/>';
 
+  const mediaCount = t ? (t.mediaCount || 0) : 0;
+  $('#media-btn').classList.toggle('show', mediaCount > 0 && S.settings.videoDownloader !== false);
+  $('#media-count').textContent = mediaCount;
+
   const vmode = S.vpn.mode;
   const on = vmode && vmode !== 'off';
   $('#vpn-btn').classList.toggle('on', !!on);
@@ -205,6 +209,7 @@ function positionPanels() {
   place('#vpnpanel', '#vpn-btn', 'right');
   place('#suggestions', '#omnibox', 'left');
   place('#bmpanel', '#side-bookmarks', 'left');
+  place('#mediapanel', '#media-btn', 'right');
 }
 
 function openPanel(sel, freePos, custom) {
@@ -487,6 +492,99 @@ $('#vpn-checkip').onclick = async () => {
 
 window.curvy.onVpnProgress((p) => {
   $('#vpn-progress').textContent = 'Testing ' + p.tested + '/' + p.total + ' · ' + p.found + ' working';
+});
+
+/* ------------------------- video downloader -------------------- */
+const fmtSize = (b) => {
+  if (!b) return '';
+  const u = ['B', 'KB', 'MB', 'GB'];
+  let i = 0; let n = b;
+  while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return n.toFixed(n < 10 && i > 0 ? 1 : 0) + ' ' + u[i];
+};
+
+async function openMedia() {
+  const t = activeTab();
+  $('#media-host').textContent = t ? hostOf(t.url) : '';
+  const box = $('#media-list');
+  box.innerHTML = '<div class="empty">Looking…</div>';
+  openPanel('#mediapanel');
+
+  const [items, helper] = await Promise.all([window.curvy.mediaList(), window.curvy.mediaHelper()]);
+  box.innerHTML = '';
+
+  if (!items.length) {
+    box.appendChild(el('div', 'empty', 'No video found on this page yet.<br>Start playing the video, then try again.'));
+  }
+
+  for (const item of items) {
+    const card = el('div', 'mi');
+    const nm = el('div', 'nm');
+    nm.textContent = item.label || item.name;
+    nm.title = item.url;
+    card.appendChild(nm);
+
+    const meta = el('div', 'meta');
+    const tag = el('span', 'tag');
+    tag.textContent = item.engine === 'yt-dlp' ? 'site' : (item.kind === 'hls' || item.kind === 'dash' ? 'stream' : item.kind);
+    meta.appendChild(tag);
+    if (item.size) meta.appendChild(el('span', '', fmtSize(item.size)));
+    if (item.engine === 'yt-dlp') meta.appendChild(el('span', '', 'best quality, video + audio merged'));
+    card.appendChild(meta);
+
+    const acts = el('div', 'acts');
+    const start = async (quality, btn) => {
+      const old = btn.textContent;
+      btn.textContent = 'Starting…';
+      btn.disabled = true;
+      const r = await window.curvy.mediaDownload(item, quality);
+      btn.disabled = false;
+      btn.textContent = old;
+      if (r && r.ok) {
+        closePanels();
+        toast('Download started — see Downloads (Ctrl+J)');
+      } else {
+        toast((r && r.error) || 'Download failed');
+      }
+    };
+
+    if (item.engine === 'yt-dlp') {
+      [['Best', 'best'], ['1080p', '1080'], ['720p', '720'], ['MP3', 'audio']].forEach(([label, q], i) => {
+        const b = el('button', i ? 'alt' : '');
+        b.textContent = label;
+        b.onclick = () => start(q, b);
+        acts.appendChild(b);
+      });
+    } else {
+      const b = el('button');
+      b.textContent = 'Download';
+      b.onclick = () => start(null, b);
+      acts.appendChild(b);
+      const copy = el('button', 'alt');
+      copy.textContent = 'Copy link';
+      copy.onclick = () => { navigator.clipboard.writeText(item.url); toast('Link copied'); };
+      acts.appendChild(copy);
+    }
+    card.appendChild(acts);
+    box.appendChild(card);
+  }
+
+  $('#media-helper').textContent = helper.installed
+    ? 'yt-dlp helper ready' + (helper.ffmpeg ? ' · ffmpeg ready' : ' · ffmpeg missing')
+    : 'yt-dlp helper downloads automatically on first use';
+  positionPanels();
+}
+
+$('#media-btn').onclick = openMedia;
+$('#media-update').onclick = async () => {
+  $('#media-helper').textContent = 'Updating helper…';
+  const r = await window.curvy.mediaUpdateHelper();
+  $('#media-helper').textContent = r.ok ? (r.note || 'Helper up to date') : ('Update failed: ' + r.error);
+};
+window.curvy.onMediaProgress((p) => {
+  if (p && p.stage === 'downloading-helper') {
+    $('#media-helper').textContent = 'Downloading yt-dlp helper… ' + (p.percent || 0) + '%';
+  }
 });
 
 /* -------------------------- bookmarks panel -------------------- */
