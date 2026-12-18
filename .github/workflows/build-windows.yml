@@ -4,8 +4,6 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-  release:
-    types: [ created ]
 
 jobs:
   build:
@@ -39,10 +37,25 @@ jobs:
             dist/*.blockmap
           if-no-files-found: error
 
-      - name: Attach to release
-        if: github.event_name == 'release'
+      - name: Read version
+        id: ver
+        shell: bash
+        run: echo "v=$(node -p "require('./package.json').version")" >> $GITHUB_OUTPUT
+
+      - name: Publish release with installers
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.ver.outputs.v }}
+          name: Curvy ${{ steps.ver.outputs.v }}
+          body: |
+            **Curvy ${{ steps.ver.outputs.v }}** — Chromium browser with a built-in ad blocker, free VPN/proxy and tab sleeping.
+
+            * `Curvy-${{ steps.ver.outputs.v }}-x64.exe` — installer (Start menu + desktop shortcut)
+            * `Curvy-${{ steps.ver.outputs.v }}-portable.exe` — runs without installing
+
+            Windows SmartScreen shows a warning on first run because the app is not code-signed: click **More info → Run anyway**.
           files: dist/*.exe
+          draft: false
+          prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
