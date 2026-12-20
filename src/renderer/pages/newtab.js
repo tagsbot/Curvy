@@ -16,6 +16,9 @@ function tile(name, url, letter) {
   return d;
 }
 
+const openBtn = document.getElementById('openfile');
+if (openBtn) openBtn.onclick = () => api.openFileDialog('any');
+
 (async () => {
   const [sites, marks, stats] = await Promise.all([api.topSites(), api.bookmarks(), api.adblockStats()]);
   const box = document.getElementById('tiles');

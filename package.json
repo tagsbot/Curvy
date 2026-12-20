@@ -1,7 +1,7 @@
 {
   "name": "curvy-browser",
   "productName": "Curvy",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Curvy - a fast, private web browser with a built-in ad blocker and free VPN",
   "author": {
     "name": "Nisar",
@@ -31,7 +31,10 @@
     "files": [
       "src/**/*",
       "package.json",
-      "!**/*.map"
+      "!**/*.map",
+      "!node_modules/pdfjs-dist/**",
+      "!node_modules/pdf-lib/**",
+      "!node_modules/xlsx/**"
     ],
     "win": {
       "icon": "build/icon.ico",
@@ -77,6 +80,9 @@
     ]
   },
   "dependencies": {
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "xlsx": "^0.18.5"
   }
 }

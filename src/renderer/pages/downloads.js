@@ -72,7 +72,10 @@ function render(items) {
       act.appendChild(button('Resume', '', (b) => control('resume', b)));
       act.appendChild(button('Cancel', 'danger', (b) => control('cancel', b)));
     } else if (d.state === 'completed' && d.path) {
-      act.appendChild(button('Open', '', () => api.openDownload(d.path)));
+      if (/\.(pdf|xlsx|xlsm|xls|csv|tsv)$/i.test(d.filename || '')) {
+        act.appendChild(button('Open in Curvy', '', () => api.openInCurvy(d.path)));
+      }
+      act.appendChild(button('Open', 'ghost', () => api.openDownload(d.path)));
       act.appendChild(button('Folder', 'ghost', () => api.showDownload(d.path)));
     }
     list.appendChild(row);

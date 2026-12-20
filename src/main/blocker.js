@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { app, net } = require('electron');
 const store = require('./store');
+const hub = require('./webrequest');
 
 /* ------------------------------------------------------------------
    Ad / tracker blocker.
@@ -144,52 +145,44 @@ function shouldBlock(url, webContentsId) {
 
 /* --------------------------- session wiring -------------------------- */
 function attach(session, onCount) {
-  const s = store.getSettings();
-
-  session.webRequest.onBeforeRequest({ urls: ['<all_urls>'] }, (details, callback) => {
+  hub.onBeforeRequest(session, (details) => {
     if (details.resourceType === 'mainFrame') {
       try { state.hostOfTab.set(details.webContentsId, new URL(details.url).hostname.toLowerCase()); } catch (e) {}
-      return callback({ cancel: false });
+      return null;
     }
     if (shouldBlock(details.url, details.webContentsId)) {
       const id = details.webContentsId;
       state.counts.set(id, (state.counts.get(id) || 0) + 1);
       state.totalBlocked++;
       if (onCount) onCount(id, state.counts.get(id));
-      return callback({ cancel: true });
+      return { cancel: true };
     }
-    callback({ cancel: false });
+    return null;
   });
 
-  session.webRequest.onBeforeSendHeaders({ urls: ['<all_urls>'] }, (details, callback) => {
+  hub.onBeforeSendHeaders(session, (details, headers) => {
+    if (!store.getSettings().doNotTrack) return null;
+    headers['DNT'] = '1';
+    headers['Sec-GPC'] = '1';
+    return { requestHeaders: headers };
+  });
+
+  hub.onHeadersReceived(session, (details, headers) => {
     const cfg = store.getSettings();
-    const headers = details.requestHeaders;
-    if (cfg.doNotTrack) {
-      headers['DNT'] = '1';
-      headers['Sec-GPC'] = '1';
+    if (!cfg.blockThirdPartyCookies || details.resourceType === 'mainFrame') return null;
+    const tabHost = state.hostOfTab.get(details.webContentsId);
+    let reqHost = '';
+    try { reqHost = new URL(details.url).hostname.toLowerCase(); } catch (e) {}
+    const thirdParty = tabHost && reqHost &&
+      !(reqHost === tabHost || reqHost.endsWith('.' + tabHost) || tabHost.endsWith('.' + reqHost));
+    if (!thirdParty || !headers) return null;
+    let touched = false;
+    const out = Object.assign({}, headers);
+    for (const key of Object.keys(out)) {
+      if (key.toLowerCase() === 'set-cookie') { delete out[key]; touched = true; }
     }
-    callback({ requestHeaders: headers });
+    return touched ? { responseHeaders: out } : null;
   });
-
-  if (s.blockThirdPartyCookies) {
-    // Chromium handles the heavy lifting; we strip obvious third-party cookie writes
-    session.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (details, callback) => {
-      const cfg = store.getSettings();
-      if (!cfg.blockThirdPartyCookies || details.resourceType === 'mainFrame') return callback({});
-      const headers = details.responseHeaders || {};
-      const tabHost = state.hostOfTab.get(details.webContentsId);
-      let reqHost = '';
-      try { reqHost = new URL(details.url).hostname.toLowerCase(); } catch (e) {}
-      const thirdParty = tabHost && reqHost && !(reqHost === tabHost || reqHost.endsWith('.' + tabHost) || tabHost.endsWith('.' + reqHost));
-      if (thirdParty) {
-        for (const key of Object.keys(headers)) {
-          if (key.toLowerCase() === 'set-cookie') delete headers[key];
-        }
-        return callback({ responseHeaders: headers });
-      }
-      callback({});
-    });
-  }
 }
 
 function countFor(id) { return state.counts.get(id) || 0; }

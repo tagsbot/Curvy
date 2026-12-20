@@ -78,6 +78,8 @@ contextBridge.exposeInMainWorld('curvy', {
   mediaUpdateHelper: () => invoke('media:update-helper'),
   mediaCancel: (id) => invoke('media:cancel', id),
 
+  openFileDialog: (kind) => invoke('file:open', kind),
+  openPrint: () => invoke('print:open'),
   appInfo: () => invoke('app:info'),
   openExternal: (url) => invoke('app:open-external', url),
 
@@ -93,5 +95,7 @@ contextBridge.exposeInMainWorld('curvy', {
   onEscape: (fn) => on('curvy:escape', fn),
   onVpnProgress: (fn) => on('curvy:vpn-progress', fn),
   onDownloads: (fn) => on('curvy:downloads', fn),
+  onOpenFile: (fn) => on('curvy:open-file', fn),
+  onPrint: (fn) => on('curvy:print', fn),
   onMediaProgress: (fn) => on('curvy:media-progress', fn)
 });

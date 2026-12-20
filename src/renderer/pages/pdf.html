@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self' blob:; connect-src 'self' data: blob:">
+<title>PDF</title>
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="pdf.css">
+<script src="theme.js" defer></script>
+</head>
+<body class="doc">
+
+<div id="bar">
+  <div class="grp">
+    <span id="fname" title="">Loading…</span>
+  </div>
+
+  <div class="grp">
+    <button class="tb" id="prev" title="Previous page"><svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg></button>
+    <input id="pagenum" value="1" size="3"> <span class="muted" id="pagecount">/ 0</span>
+    <button class="tb" id="next" title="Next page"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" id="zoomout" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <span id="zoomval" class="muted">100%</span>
+    <button class="tb" id="zoomin" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="tb" id="fit" title="Fit width"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg></button>
+    <button class="tb" id="rotate" title="Rotate page"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-3-6.7M21 4v5h-5"/></svg></button>
+  </div>
+
+  <div class="grp">
+    <input id="search" placeholder="Find in document" size="16">
+    <span id="searchinfo" class="muted tiny"></span>
+  </div>
+
+  <div class="grp right">
+    <button class="tb lbl" id="btn-edit"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/></svg> Edit</button>
+    <button class="tb lbl" id="btn-pages"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="14" rx="2"/><path d="M9 21h11V7"/></svg> Pages</button>
+    <button class="tb lbl" id="btn-print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 19H5v-7h14v7h-2M8 15h8v6H8z"/></svg> Print</button>
+    <button class="tb lbl primary" id="btn-save"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v6h7"/></svg> Save</button>
+  </div>
+</div>
+
+<!-- edit toolbar -->
+<div id="edit-bar">
+  <button class="tool" data-tool="select" title="Select / move"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg> Select</button>
+  <button class="tool" data-tool="text" title="Add text"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg> Text</button>
+  <button class="tool" data-tool="edittext" title="Edit existing text (experimental)"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg> Edit text</button>
+  <button class="tool" data-tool="highlight" title="Highlight"><svg viewBox="0 0 24 24"><path d="M4 18h16M7 14l7-9 5 4-7 9z"/></svg> Highlight</button>
+  <button class="tool" data-tool="white" title="Whiteout / erase"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="10" rx="2"/></svg> Whiteout</button>
+  <button class="tool" data-tool="draw" title="Draw / sign"><svg viewBox="0 0 24 24"><path d="M3 19c4-1 5-13 9-13s3 9 6 9"/></svg> Draw</button>
+  <span class="sep"></span>
+  <label class="fld">Colour <input type="color" id="color" value="#111827"></label>
+  <label class="fld">Size <input type="number" id="fsize" value="12" min="6" max="72" step="1"></label>
+  <span class="sep"></span>
+  <button class="tb" id="del-ann" title="Delete selected">Delete</button>
+  <span id="edit-hint" class="muted tiny">Pick a tool, then click on the page.</span>
+</div>
+
+<!-- pages panel -->
+<div id="pages-bar">
+  <span class="muted tiny">Click a page to select, then:</span>
+  <button class="tb" id="pg-rotate">Rotate</button>
+  <button class="tb" id="pg-delete">Delete</button>
+  <button class="tb" id="pg-left">Move ←</button>
+  <button class="tb" id="pg-right">Move →</button>
+  <button class="tb" id="pg-extract">Extract selected</button>
+  <span class="sep"></span>
+  <button class="tb" id="pg-merge">Merge another PDF…</button>
+  <span id="pg-info" class="muted tiny"></span>
+</div>
+
+<div id="viewer"><div id="pages"></div></div>
+
+<div id="thumbs"></div>
+
+<div id="toast"></div>
+<script src="vendor/polyfill.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script type="module" src="pdf.js"></script>
+</body></html>

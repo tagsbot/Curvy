@@ -5,6 +5,7 @@ const os = require('os');
 const { spawn } = require('child_process');
 const { app, net, shell } = require('electron');
 const store = require('./store');
+const hub = require('./webrequest');
 
 /* ------------------------------------------------------------------
    Video downloader module.
@@ -83,22 +84,21 @@ function remember(wcId, item) {
 }
 
 function attach(session, onFound) {
-  session.webRequest.onHeadersReceived({ urls: ['<all_urls>'] }, (details, callback) => {
+  hub.onHeadersReceived(session, (details, headers) => {
     try {
       const url = details.url || '';
-      if (!/^https?:/i.test(url) || SKIP_HOST.test(url)) return callback({});
-      const headers = details.responseHeaders || {};
+      if (!/^https?:/i.test(url) || SKIP_HOST.test(url)) return null;
       const getH = (name) => {
+        if (!headers) return '';
         const k = Object.keys(headers).find((x) => x.toLowerCase() === name);
         return k ? [].concat(headers[k])[0] : '';
       };
       const mime = String(getH('content-type') || '').split(';')[0];
       const looksMedia = details.resourceType === 'media' || MEDIA_MIME.test(mime) || MEDIA_EXT.test(url);
-      if (!looksMedia) return callback({});
-      // ignore tiny HLS segments: only keep the playlist itself
-      if (/\.(ts|m4s)(\?|#|$)/i.test(url)) return callback({});
+      if (!looksMedia) return null;
+      if (/\.(ts|m4s)(\?|#|$)/i.test(url)) return null;
       const size = Number(getH('content-length') || 0);
-      if (kindOf(url, mime) === 'file' && size && size < 150000) return callback({});
+      if (kindOf(url, mime) === 'file' && size && size < 150000) return null;
       const added = remember(details.webContentsId, {
         url,
         kind: kindOf(url, mime),
@@ -109,7 +109,7 @@ function attach(session, onFound) {
       });
       if (added && onFound) onFound(details.webContentsId);
     } catch (e) { /* never break a request */ }
-    callback({});
+    return null;
   });
 }
 

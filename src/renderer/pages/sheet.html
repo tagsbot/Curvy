@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Spreadsheet</title>
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="sheet.css">
+<script src="theme.js" defer></script>
+</head>
+<body class="doc">
+
+<div id="bar">
+  <span id="fname">Loading…</span>
+  <span class="sep"></span>
+  <button class="tb" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 010 10h-5"/></svg></button>
+  <span class="sep"></span>
+  <select id="numfmt" class="mini" title="Number format">
+    <option value="">Format</option>
+    <option value="0">Integer</option>
+    <option value="0.00">2 decimals</option>
+    <option value="#,##0.00">Thousands</option>
+    <option value='"Rs "#,##0.00'>Currency (Rs)</option>
+    <option value="0.00%">Percent</option>
+    <option value="yyyy-mm-dd">Date</option>
+  </select>
+  <span class="sep"></span>
+  <button class="tb" id="addrow">+ Row</button>
+  <button class="tb" id="addcol">+ Column</button>
+  <button class="tb" id="delrow">− Row</button>
+  <button class="tb" id="delcol">− Column</button>
+  <span class="sep"></span>
+  <span id="stat" class="muted tiny"></span>
+
+  <span style="margin-left:auto"></span>
+  <button class="tb lbl" id="btn-csv">Export CSV</button>
+  <button class="tb lbl" id="btn-print">Print</button>
+  <button class="tb lbl primary" id="btn-save">Save</button>
+</div>
+
+<div id="formulabar">
+  <span id="cellref">A1</span>
+  <span class="fx">fx</span>
+  <input id="formula" spellcheck="false" placeholder="Value or =SUM(A1:A10)">
+</div>
+
+<div id="gridwrap"><table id="grid"></table></div>
+
+<div id="tabs"></div>
+<div id="toast"></div>
+<script src="vendor/xlsx.full.min.js"></script>
+<script src="sheet.js"></script>
+</body></html>

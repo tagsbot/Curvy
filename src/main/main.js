@@ -7,6 +7,8 @@ const store = require('./store');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
 const media = require('./media');
+const files = require('./files');
+const hub = require('./webrequest');
 const tabsmod = require('./tabs');
 const ipc = require('./ipc');
 
@@ -35,22 +37,43 @@ protocol.registerSchemesAsPrivileged([{
   privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, bypassCSP: false }
 }]);
 
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.woff2': 'font/woff2',
+  '.map': 'application/json'
+};
+
 function registerInternalProtocol() {
   protocol.handle('curvy', (request) => {
     let url;
     try { url = new URL(request.url); } catch (e) { return new Response('Bad URL', { status: 400 }); }
     const host = (url.hostname || 'newtab').toLowerCase();
-    const sub = url.pathname.replace(/^\/+/, '');
+    const sub = decodeURIComponent(url.pathname || '').replace(/^\/+/, '');
+
     let file;
     if (sub) {
-      file = path.join(PATHS.pages, path.basename(sub));
+      // serve assets (vendor scripts, css) from the pages folder, no traversal
+      const resolved = path.resolve(PATHS.pages, sub);
+      if (!resolved.startsWith(path.resolve(PATHS.pages))) return new Response('Forbidden', { status: 403 });
+      file = resolved;
     } else if (INTERNAL_PAGES.includes(host)) {
       file = path.join(PATHS.pages, host + '.html');
     } else {
       file = path.join(PATHS.pages, 'newtab.html');
     }
-    if (!fs.existsSync(file)) return new Response('Not found', { status: 404 });
-    return net.fetch('file://' + file.replace(/\\/g, '/'));
+
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+      return new Response('Not found', { status: 404 });
+    }
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    return new Response(fs.readFileSync(file), { headers: { 'content-type': type } });
   });
 }
 
@@ -118,9 +141,22 @@ function wireDownloads(ses) {
       record.path = item.getSavePath();
       record.received = item.getReceivedBytes();
       record.finished = Date.now();
+      if (state === 'completed' && record.path) files.allow(record.path);
       store.upsertDownload(record);
       ipc.broadcastAll('curvy:downloads', store.getDownloads());
     });
+  });
+}
+
+/* --------------------- open PDFs in Curvy's viewer ------------------ */
+function wirePdfViewer(ses) {
+  hub.onBeforeRequest(ses, (details) => {
+    if (details.resourceType !== 'mainFrame' || !store.getSettings().pdfViewer) return null;
+    if (details.url.startsWith('curvy://')) return null;
+    let parsed;
+    try { parsed = new URL(details.url); } catch (e) { return null; }
+    if (!parsed.pathname.toLowerCase().endsWith('.pdf')) return null;
+    return { redirectURL: 'curvy://pdf/?src=' + encodeURIComponent(details.url) };
   });
 }
 
@@ -162,8 +198,9 @@ function wireShortcuts() {
           case 'h': stop(); w.newTab('curvy://history'); return;
           case 'j': stop(); w.newTab('curvy://downloads'); return;
           case 'b': stop(); send('curvy:toggle-bookmarks-bar'); return;
-          case 'p': stop(); w.activeTab && !w.activeTab.sleeping && w.activeTab.webContents.print(); return;
+          case 'p': stop(); send('curvy:print'); return;
           case 's': stop(); w.savePage(); return;
+          case 'o': stop(); send('curvy:open-file'); return;
           case 'tab': stop(); w.cycleTab(1); return;
           case '+': case '=': stop(); send('curvy:zoom', w.activeTab && w.activeTab.setZoom(1)); return;
           case '-': stop(); send('curvy:zoom', w.activeTab && w.activeTab.setZoom(-1)); return;
@@ -214,6 +251,7 @@ app.whenReady().then(async () => {
   });
   vpn.track(ses);
   wireDownloads(ses);
+  wirePdfViewer(ses);
   wirePermissions(ses);
   wireShortcuts();
   ipc.register();

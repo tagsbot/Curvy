@@ -7,6 +7,8 @@ const store = require('./store');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
 const media = require('./media');
+const files = require('./files');
+const printer = require('./print');
 const tabsmod = require('./tabs');
 
 function win(event) {
@@ -83,7 +85,14 @@ function register() {
     const t = activeTab(e);
     if (t && !t.sleeping) t.webContents.openDevTools({ mode: 'bottom' });
   });
-  ipcMain.handle('ui:print', (e) => { const t = activeTab(e); t && !t.sleeping && t.webContents.print(); });
+  ipcMain.handle('ui:print', (e) => {
+    const w = win(e);
+    if (!w) return;
+    const t = w.activeTab;
+    if (!t || t.sleeping) return;
+    printer.requestFor(t.wcId);
+    w.newTab('curvy://print');
+  });
   ipcMain.handle('ui:screenshot', (e, full) => { const w = win(e); return w ? w.screenshot(full) : { ok: false }; });
   ipcMain.handle('ui:save-page', (e) => { const w = win(e); w && w.savePage(); });
 
@@ -255,6 +264,69 @@ function register() {
     }
     return { ok: false, error: 'No active tab' };
   });
+
+  /* --------------------------- documents --------------------------- */
+  ipcMain.handle('file:open', async (e, kind) => {
+    const w = win(e);
+    const r = await files.openDialog(w ? w.win : null, kind);
+    if (r.ok && w) {
+      const t = w.activeTab;
+      if (t && (t.url === 'curvy://newtab/' || t.url === 'curvy://newtab')) t.navigate(r.url);
+      else w.newTab(r.url);
+    }
+    return r;
+  });
+
+  ipcMain.handle('file:read', async (e, src) => {
+    const w = win(e);
+    return files.readSource(src, w ? w.session : null);
+  });
+
+  ipcMain.handle('file:save', async (e, payload) => {
+    const w = win(e);
+    return files.saveFile(w ? w.win : null, payload || {});
+  });
+
+  ipcMain.handle('file:reveal', (e, p) => files.revealFile(p));
+  ipcMain.handle('file:open-external', (e, p) => files.openExternally(p));
+  ipcMain.handle('file:open-in-curvy', (e, p) => {
+    const w = win(e);
+    if (!w || !p) return { ok: false };
+    files.allow(p);
+    w.newTab(files.pageFor(p));
+    return { ok: true };
+  });
+
+  /* ----------------------------- print ---------------------------- */
+  ipcMain.handle('print:open', (e) => {
+    const w = win(e);
+    if (!w) return { ok: false };
+    const t = w.activeTab;
+    if (!t || t.sleeping) return { ok: false, error: 'Nothing to print' };
+    printer.requestFor(t.wcId);
+    w.newTab('curvy://print');
+    return { ok: true };
+  });
+  ipcMain.handle('print:open-for', (e) => {
+    // an internal page (PDF viewer, sheet) asking to print itself
+    const w = win(e);
+    if (!w) return { ok: false };
+    printer.requestFor(e.sender.id);
+    w.newTab('curvy://print');
+    return { ok: true };
+  });
+  ipcMain.handle('tab:close-self', (e) => {
+    for (const w of tabsmod.allWindows()) {
+      for (const t of w.tabs.values()) {
+        if (t.view && t.wcId === e.sender.id) { w.closeTab(t.id); return { ok: true }; }
+      }
+    }
+    return { ok: false };
+  });
+  ipcMain.handle('print:list', (e) => printer.listPrinters(e.sender));
+  ipcMain.handle('print:preview', (e, opts) => printer.preview(e.sender.id, opts));
+  ipcMain.handle('print:send', (e, opts) => printer.send(e.sender.id, opts));
+  ipcMain.handle('print:target', (e) => printer.targetInfo(e.sender.id));
 
   /* ------------------------------ app ----------------------------- */
   ipcMain.handle('app:info', () => ({

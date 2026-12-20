@@ -283,6 +283,7 @@ async function handleAction(act) {
     case 'downloads': c.newTab('curvy://downloads'); break;
     case 'settings': c.newTab('curvy://settings'); break;
     case 'about': c.newTab('curvy://about'); break;
+    case 'openfile': c.openFileDialog('any'); break;
     case 'find': openFind(); break;
     case 'reader': c.toggleReader(); break;
     case 'print': c.print(); break;
@@ -717,6 +718,8 @@ window.curvy.onBookmarkShortcut(async () => {
 });
 window.curvy.onToggleBookmarksBar(() => handleAction('bmbar'));
 window.curvy.onEscape(() => { closePanels(); });
+window.curvy.onOpenFile(() => window.curvy.openFileDialog('any'));
+window.curvy.onPrint(() => window.curvy.print());
 
 reportChrome();
 wireMenu();

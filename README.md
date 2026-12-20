@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.2.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.2.0-portable.exe` — runs without installing
+   * `Curvy-1.3.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.3.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -53,6 +53,13 @@ off in **Settings → Video downloader**.
 
 > Downloading videos you don't own may breach a site's terms of service or copyright.
 > What you download is your responsibility.
+
+### Documents
+- **PDF viewer** — PDFs open inside Curvy instead of downloading: pages, zoom, fit, rotate, find
+- **PDF editor** — add text, highlight, whiteout, draw/sign, and *replace existing text* (double-click it)
+- **PDF pages** — delete, rotate, reorder, extract a page, merge another PDF
+- **Spreadsheets** — open and edit .xlsx / .csv with a real grid, multiple sheets, number formats and live formulas (SUM, AVERAGE, IF, VLOOKUP, SUMIF, COUNTIF, ROUND, text functions and more); saves back to .xlsx with formulas intact
+- **Print preview** — detects your printers, with copies, page range, layout, paper size, margins, scale, colour and two-sided, plus Save as PDF
 
 ### Privacy & blocking
 - **Ad & tracker blocker** — 250+ built-in rules, plus optional EasyList download for thousands more
@@ -123,6 +130,8 @@ src/
     blocker.js     ad/tracker blocking engine
     blocklist.json built-in filter list
     media.js       video detection + download engines (direct / ffmpeg / yt-dlp)
+    files.js       document open/save for the PDF and sheet pages
+    print.js       print preview + printer handling
     vpn.js         proxy / free-server / Tor engine
     store.js       JSON storage (settings, history, bookmarks, downloads, session)
     ipc.js         all IPC handlers
