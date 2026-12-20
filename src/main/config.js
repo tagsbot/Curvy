@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS = {
   searchEngine: 'google',
   homepage: 'curvy://newtab',
   startup: 'restore',            // 'newtab' | 'restore' | 'homepage'
-  theme: 'dark',                 // 'dark' | 'light'
+  theme: 'light',                // 'light' | 'dark' | 'system'
   showBookmarksBar: true,
   blockAds: true,
   blockTrackers: true,

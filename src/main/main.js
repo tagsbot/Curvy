@@ -55,6 +55,20 @@ function registerInternalProtocol() {
 }
 
 /* ------------------------- downloads ------------------------------- */
+const liveItems = new Map();   // record id -> Electron DownloadItem
+
+function controlDownload(id, action) {
+  const item = liveItems.get(id);
+  if (!item) return false;
+  try {
+    if (action === 'pause' && item.canResume && !item.isPaused()) { item.pause(); return true; }
+    if (action === 'pause' && !item.isPaused()) { item.pause(); return true; }
+    if (action === 'resume' && item.isPaused()) { item.resume(); return true; }
+    if (action === 'cancel') { item.cancel(); return true; }
+  } catch (e) { /* item already finished */ }
+  return false;
+}
+
 function wireDownloads(ses) {
   ses.on('will-download', (event, item, webContents) => {
     const id = Date.now() + '-' + Math.round(Math.random() * 1e5);
@@ -84,19 +98,23 @@ function wireDownloads(ses) {
       started: Date.now()
     };
     store.upsertDownload(record);
+    liveItems.set(id, item);
     ipc.broadcastAll('curvy:downloads', store.getDownloads());
 
     item.on('updated', (e, state) => {
       record.received = item.getReceivedBytes();
       record.total = item.getTotalBytes();
-      record.state = state === 'interrupted' ? 'interrupted' : 'progressing';
+      record.state = item.isPaused() ? 'paused' : (state === 'interrupted' ? 'interrupted' : 'progressing');
+      record.percent = record.total ? Math.round((record.received / record.total) * 100) : 0;
       record.path = item.getSavePath();
       store.upsertDownload(record);
       ipc.broadcastAll('curvy:downloads', store.getDownloads());
     });
 
     item.once('done', (e, state) => {
+      liveItems.delete(id);
       record.state = state;                       // completed | cancelled | interrupted
+      if (state === 'completed') record.percent = 100;
       record.path = item.getSavePath();
       record.received = item.getReceivedBytes();
       record.finished = Date.now();
@@ -200,7 +218,15 @@ app.whenReady().then(async () => {
   wireShortcuts();
   ipc.register();
   Menu.setApplicationMenu(null);
-  nativeTheme.themeSource = store.getSettings().theme === 'light' ? 'light' : 'dark';
+  const themePref = store.getSettings().theme || 'light';
+  nativeTheme.themeSource = themePref === 'system' ? 'system' : themePref;
+
+  // downloads that were still running when the app closed can never resume
+  for (const d of store.getDownloads()) {
+    if (d.state === 'progressing' || d.state === 'paused') {
+      store.upsertDownload(Object.assign({}, d, { state: 'interrupted' }));
+    }
+  }
 
   const s = store.getSettings();
   let urls = [];
@@ -242,6 +268,8 @@ app.on('web-contents-created', (e, wc) => {
     }
   });
 });
+
+module.exports = { controlDownload };
 
 process.on('uncaughtException', (err) => {
   console.error('[curvy] uncaught', err);

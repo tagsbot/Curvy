@@ -215,6 +215,7 @@ function publish(record, broadcast) {
 function runProcess(bin, args, record, broadcast, parse) {
   return new Promise((resolve) => {
     let proc;
+    const spec = { bin, args, parse, broadcast };
     try {
       proc = spawn(bin, args, { windowsHide: true });
     } catch (e) {
@@ -223,7 +224,7 @@ function runProcess(bin, args, record, broadcast, parse) {
       publish(record, broadcast);
       return resolve({ ok: false, error: e.message });
     }
-    state.jobs.set(record.id, { proc, record });
+    state.jobs.set(record.id, { proc, record, spec });
     let lastPublish = 0;
     const onData = (buf) => {
       const text = String(buf);
@@ -246,6 +247,12 @@ function runProcess(bin, args, record, broadcast, parse) {
       resolve({ ok: false, error: e.message });
     });
     proc.on('close', (code) => {
+      const job = state.jobs.get(record.id);
+      if (job) job.proc = null;
+      if (record.state === 'paused') {
+        publish(record, broadcast);
+        return resolve({ ok: false, paused: true });
+      }
       state.jobs.delete(record.id);
       if (record.state === 'cancelled') { publish(record, broadcast); return resolve({ ok: false, error: 'Cancelled' }); }
       record.state = code === 0 ? 'completed' : 'interrupted';
@@ -260,12 +267,59 @@ function runProcess(bin, args, record, broadcast, parse) {
   });
 }
 
+function killProc(job) {
+  if (!job || !job.proc) return;
+  try {
+    if (process.platform === 'win32') {
+      spawn('taskkill', ['/pid', String(job.proc.pid), '/f', '/t'], { windowsHide: true });
+    } else {
+      job.proc.kill('SIGTERM');
+    }
+  } catch (e) { /* already gone */ }
+}
+
+function pause(id) {
+  const job = state.jobs.get(id);
+  if (!job || !job.proc || job.record.state !== 'progressing') return false;
+  job.record.state = 'paused';
+  killProc(job);
+  return true;
+}
+
+function resume(id) {
+  const job = state.jobs.get(id);
+  if (!job || job.proc || job.record.state !== 'paused') return false;
+  const { bin, args, parse, broadcast } = job.spec;
+  job.record.state = 'progressing';
+  publish(job.record, broadcast);
+  runProcess(bin, args, job.record, broadcast, parse);
+  return true;
+}
+
 function cancel(id) {
   const job = state.jobs.get(id);
   if (!job) return false;
+  const wasPaused = job.record.state === 'paused';
   job.record.state = 'cancelled';
-  try { job.proc.kill(); } catch (e) {}
+  job.record.finished = Date.now();
+  killProc(job);
+  if (wasPaused) {
+    state.jobs.delete(id);
+    publish(job.record, job.spec.broadcast);
+  }
+  // clean up partial output
+  setTimeout(() => {
+    const f = job.record.path;
+    [f, f ? f + '.part' : null].forEach((x) => {
+      try { if (x && fs.existsSync(x)) fs.unlinkSync(x); } catch (e) {}
+    });
+  }, 1500);
   return true;
+}
+
+function jobState(id) {
+  const job = state.jobs.get(id);
+  return job ? { active: !!job.proc, state: job.record.state } : null;
 }
 
 /* ------------------------- stream download ------------------------- */
@@ -319,7 +373,7 @@ async function downloadWithYtdlp(pageUrl, quality, broadcast, onHelper, extra) {
   }
 
   const args = [
-    '--no-playlist', '--newline', '--no-warnings', '--no-part',
+    '--no-playlist', '--newline', '--no-warnings', '--continue',
     '--retries', '5', '--fragment-retries', '10',
     ...(extra && extra.referer ? ['--referer', extra.referer] : []),
     '-f', fmt,
@@ -393,5 +447,5 @@ async function downloadStreamAuto(item, pageUrl, broadcast, onHelper) {
 module.exports = {
   attach, listFor, countFor, clearTab,
   downloadStream, downloadStreamAuto, downloadWithYtdlp, ensureYtdlp, updateYtdlp, helperStatus,
-  cancel, safeName, ffmpegPath
+  cancel, pause, resume, jobState, safeName, ffmpegPath
 };

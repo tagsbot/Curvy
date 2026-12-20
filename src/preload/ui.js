@@ -59,6 +59,7 @@ contextBridge.exposeInMainWorld('curvy', {
   clearData: (what) => invoke('privacy:clear', what),
   downloads: () => invoke('downloads:list'),
   openDownload: (file) => invoke('download:open', file),
+  controlDownload: (id, action) => invoke('download:control', id, action),
   showDownload: (file) => invoke('download:show', file),
 
   /* blocker + vpn */

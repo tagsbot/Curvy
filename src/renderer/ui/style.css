@@ -238,3 +238,71 @@ body.overlay #scrim{display:block}
   border-radius:11px;font-size:12.5px;opacity:0;pointer-events:none;transition:.18s;z-index:60;
   box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+/* ======================= LIGHT THEME ======================= */
+body.light{
+  --accent:#4F46E5;
+  --accent-2:#4F46E5;
+  --accent-hover:#4338CA;
+  --rail:#1E1B4B;          /* Convezy keeps the rail dark in light mode */
+  --rail-icon:#C7D2FE;
+  --bg:#EEF2F7;
+  --bg-2:#FFFFFF;
+  --bg-3:#E2E8F0;
+  --line:#D7DEE8;
+  --text:#0F172A;
+  --muted:#64748B;
+  --danger:#DC2626;
+}
+body.light #chrome{border-bottom-color:#D7DEE8}
+body.light .tab.active{background:#FFFFFF}
+body.light .tab:hover{background:#E2E8F0}
+body.light .tab .fav-fallback{background:#E2E8F0;color:#4F46E5}
+body.light .tab .x:hover{background:#CBD5E1}
+body.light .spinner{border-color:#CBD5E1;border-top-color:var(--accent)}
+body.light .win-btn:hover{background:#DDE3EC;color:#0F172A}
+body.light .icon-btn:hover{background:#DDE3EC;color:#0F172A}
+body.light #omnibox{background:#FFFFFF;border-color:#D7DEE8}
+body.light #omnibox:focus-within{background:#FFFFFF;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.12)}
+body.light #address::placeholder{color:#94A3B8}
+body.light .omni-btn:hover{background:#E2E8F0;color:#0F172A}
+body.light .pill{background:#FFFFFF;border-color:#D7DEE8}
+body.light .pill:hover{background:#F1F5F9;color:#0F172A}
+body.light .pill.on{background:rgba(79,70,229,.1);border-color:var(--accent);color:var(--accent)}
+body.light #media-btn.show{background:rgba(79,70,229,.1);border-color:var(--accent);color:var(--accent)}
+body.light #bookmarksbar{border-top-color:#D7DEE8}
+body.light .bm:hover{background:#E2E8F0;color:#0F172A}
+body.light #findbar{background:#FFFFFF;border-top-color:#D7DEE8}
+body.light #find-input{background:#F8FAFC;border-color:#D7DEE8}
+body.light .panel{background:#FFFFFF;border-color:#D7DEE8;box-shadow:0 16px 40px rgba(15,23,42,.16)}
+body.light .menu-row:hover,body.light .sug:hover,body.light .sug.sel,
+body.light .switch-row:hover,body.light .bm-item:hover{background:#F1F5F9}
+body.light .menu-sep,body.light .panel-sep{background:#E2E8F0}
+body.light .zoom-ctl button{background:#E2E8F0}
+body.light .zoom-ctl button:hover{background:#CBD5E1}
+body.light .switch-row input{background:#CBD5E1}
+body.light .switch-row input::after{background:#FFFFFF}
+body.light .switch-row input:checked{background:var(--accent)}
+body.light .switch-row input:checked::after{background:#FFFFFF}
+body.light .btn.ghost{background:#F1F5F9;border:1px solid #D7DEE8}
+body.light .btn.ghost:hover{background:#E2E8F0}
+body.light .badge.off{background:#E2E8F0;color:#64748B}
+body.light .badge.on{background:rgba(22,163,74,.12);color:#15803D}
+body.light .seg{background:#E2E8F0}
+body.light .seg-btn{color:#475569}
+body.light .seg-btn:hover{color:#0F172A}
+body.light .seg-btn.on{background:var(--accent);color:#fff}
+body.light .field-row input,body.light .field-row select{background:#F8FAFC;border-color:#D7DEE8}
+body.light .srv{background:#F1F5F9}
+body.light .srv:hover{background:#E2E8F0}
+body.light .srv .ms{color:#15803D}
+body.light .mi{background:#F1F5F9}
+body.light .mi .acts button.alt{background:#E2E8F0;color:#0F172A}
+body.light .mi .acts button.alt:hover{background:#CBD5E1}
+body.light #scrim{background:rgba(15,23,42,.28)}
+body.light #toast{background:#0F172A;border-color:#0F172A;color:#F8FAFC}
+body.light .fav-fallback{background:#E2E8F0;color:#4F46E5}
+body.light .tab.active{color:#0F172A}
+body.light .tab{color:#475569}
+body.light .tab:hover{color:#0F172A}

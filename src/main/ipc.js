@@ -128,6 +128,18 @@ function register() {
   ipcMain.handle('downloads:list', () => store.getDownloads());
   ipcMain.handle('downloads:clear', () => { store.clearDownloads(); broadcastAll('curvy:downloads', []); return []; });
   ipcMain.handle('download:open', (e, file) => shell.openPath(file));
+  ipcMain.handle('download:control', (e, id, action) => {
+    // a browser download first, then a yt-dlp / ffmpeg job
+    let handled = false;
+    try { handled = require('./main').controlDownload(id, action); } catch (err) { handled = false; }
+    if (!handled) {
+      if (action === 'pause') handled = media.pause(id);
+      else if (action === 'resume') handled = media.resume(id);
+      else if (action === 'cancel') handled = media.cancel(id);
+    }
+    broadcastAll('curvy:downloads', store.getDownloads());
+    return { ok: handled };
+  });
   ipcMain.handle('download:show', (e, file) => shell.showItemInFolder(file));
 
   /* ---------------------------- settings -------------------------- */
@@ -144,6 +156,10 @@ function register() {
   }));
   ipcMain.handle('settings:set', (e, patch) => {
     const s = store.setSettings(patch);
+    if (patch && patch.theme) {
+      const { nativeTheme } = require('electron');
+      nativeTheme.themeSource = patch.theme === 'system' ? 'system' : patch.theme;
+    }
     refreshAll();
     broadcastAll('curvy:settings', s);
     return s;

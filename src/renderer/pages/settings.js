@@ -45,6 +45,7 @@ function paintVPN(v) {
   bind('clearOnExit', 'clearOnExit', 'check');
   bind('tabSleep', 'tabSleep', 'check');
   bind('tabSleepMinutes', 'tabSleepMinutes', 'number');
+  bind('theme', 'theme');
   bind('showBookmarksBar', 'showBookmarksBar', 'check');
   bind('videoDownloader', 'videoDownloader', 'check');
   bind('ytdlpEnabled', 'ytdlpEnabled', 'check');

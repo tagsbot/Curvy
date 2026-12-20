@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en"><head>
+<html lang="en" class="light"><head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
-<title>Settings</title><link rel="stylesheet" href="pages.css"></head>
+<title>Settings</title><link rel="stylesheet" href="pages.css">
+<script src="theme.js" defer></script></head>
 <body><div class="wrap">
   <h1>Settings</h1>
   <p class="sub" id="ver">—</p>
@@ -51,6 +52,8 @@
 
   <div class="section-title">Appearance</div>
   <div class="card">
+    <div class="field"><div><div class="lab">Theme</div><div class="hint">Light is the default; dark follows the Convezy palette</div></div>
+      <select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">Match Windows</option></select></div>
     <div class="field"><div><div class="lab">Show bookmarks bar</div><div class="hint">Ctrl+B toggles it anytime</div></div><input type="checkbox" class="sw" id="showBookmarksBar"></div>
   </div>
 

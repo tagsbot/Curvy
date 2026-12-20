@@ -24,6 +24,7 @@ if (isInternal) {
     downloads: () => invoke('downloads:list'),
     clearDownloads: () => invoke('downloads:clear'),
     openDownload: (f) => invoke('download:open', f),
+    controlDownload: (id, action) => invoke('download:control', id, action),
     showDownload: (f) => invoke('download:show', f),
     settings: () => invoke('settings:get'),
     setSettings: (patch) => invoke('settings:set', patch),

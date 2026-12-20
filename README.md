@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.1.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.1.0-portable.exe` — runs without installing
+   * `Curvy-1.2.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.2.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -33,6 +33,8 @@ If the Actions tab shows no run yet, open it, pick **Build Windows installer** o
 - Bookmarks + bookmarks bar, history, download manager
 - Find in page, zoom, print, save page, full-page screenshot
 - Session restore, private windows, right-click context menus
+- Downloads with **pause, resume and cancel** (browser downloads and yt-dlp jobs)
+- **Light theme by default**, with Dark and "Match Windows" in Settings
 - Speed-dial new tab page built from your most visited sites
 
 ### Video downloader

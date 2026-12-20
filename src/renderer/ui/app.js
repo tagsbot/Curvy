@@ -55,6 +55,15 @@ function toast(msg) {
   toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+/* ---------------------------- theme ---------------------------- */
+const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(theme) {
+  const dark = theme === 'dark' || (theme === 'system' && darkMedia.matches);
+  document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('light', !dark);
+}
+darkMedia.addEventListener('change', () => applyTheme(S.settings.theme || 'light'));
+
 /* ------------------------ chrome metrics ----------------------- */
 function reportChrome() {
   requestAnimationFrame(() => {
@@ -670,6 +679,7 @@ document.addEventListener('keydown', (e) => {
 window.curvy.onInit((data) => {
   S.incognito = data.incognito;
   S.settings = data.settings || {};
+  applyTheme(S.settings.theme || 'light');
   S.vpn = data.vpn || { mode: 'off' };
   document.body.classList.toggle('private', !!data.incognito);
   renderBookmarksBar();
@@ -681,6 +691,7 @@ window.curvy.onState((st) => {
   S.tabs = st.tabs;
   S.activeId = st.activeId;
   S.settings = st.settings || S.settings;
+  applyTheme(S.settings.theme || 'light');
   S.vpn = st.vpn || S.vpn;
   S.blocker = st.blockerStats || {};
   S.bookmarks = st.bookmarks || [];
