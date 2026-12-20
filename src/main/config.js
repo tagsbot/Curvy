@@ -50,11 +50,13 @@ const DEFAULT_SETTINGS = {
   askBeforeDownload: false,
   videoDownloader: true,
   pdfViewer: true,
+  docEditor: true,
+  extensionsEnabled: true,
   ytdlpEnabled: true,
   adblockAllowlist: [],
   customFilterUrl: 'https://easylist.to/easylist/easylist.txt'
 };
 
-const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'print'];
+const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'doc', 'print', 'addons'];
 
 module.exports = { BRAND, PATHS, SEARCH_ENGINES, DEFAULT_SETTINGS, INTERNAL_PAGES };

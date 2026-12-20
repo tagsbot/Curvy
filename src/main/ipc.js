@@ -9,6 +9,7 @@ const vpn = require('./vpn');
 const media = require('./media');
 const files = require('./files');
 const printer = require('./print');
+const addons = require('./addons');
 const tabsmod = require('./tabs');
 
 function win(event) {
@@ -165,6 +166,10 @@ function register() {
   }));
   ipcMain.handle('settings:set', (e, patch) => {
     const s = store.setSettings(patch);
+    if (patch && patch.extensionsEnabled !== undefined) {
+      if (patch.extensionsEnabled) addons.enableAll();
+      else addons.disableAll();
+    }
     if (patch && patch.theme) {
       const { nativeTheme } = require('electron');
       nativeTheme.themeSource = patch.theme === 'system' ? 'system' : patch.theme;
@@ -327,6 +332,37 @@ function register() {
   ipcMain.handle('print:preview', (e, opts) => printer.preview(e.sender.id, opts));
   ipcMain.handle('print:send', (e, opts) => printer.send(e.sender.id, opts));
   ipcMain.handle('print:target', (e) => printer.targetInfo(e.sender.id));
+
+  /* ----------------------------- add-ons -------------------------- */
+  ipcMain.handle('addons:list', () => ({
+    enabled: store.getSettings().extensionsEnabled !== false,
+    addons: addons.list(),
+    catalogue: addons.catalogue(),
+    dir: addons.dir()
+  }));
+  ipcMain.handle('addons:install-file', async (e) => addons.installFromFile(win(e) && win(e).win));
+  ipcMain.handle('addons:install-folder', async (e) => addons.installFromFolder(win(e) && win(e).win));
+  ipcMain.handle('addons:install-url', async (e, url, name) => addons.installFromUrl(url, name));
+  ipcMain.handle('addons:install-catalogue', async (e, id) => addons.installFromCatalogue(id));
+  ipcMain.handle('addons:refresh-catalogue', async () => addons.refreshCatalogue());
+  ipcMain.handle('addons:toggle', async (e, slug, on) => addons.setEnabled(slug, on));
+  ipcMain.handle('addons:remove', (e, slug) => addons.remove(slug));
+  ipcMain.handle('addons:buttons', () => addons.withButtons());
+  ipcMain.handle('addons:open-page', (e, slug, which) => {
+    const url = addons.pageUrl(slug, which);
+    if (!url) return { ok: false, error: 'This add-on has no such page' };
+    const w = win(e);
+    if (!w) return { ok: false };
+    if (which === 'options') { w.newTab(url); return { ok: true }; }
+    w.showAddonPopup(slug, url);
+    return { ok: true };
+  });
+  ipcMain.handle('addons:close-popup', (e) => {
+    const w = win(e);
+    if (w) w.hideAddonPopup();
+    return { ok: true };
+  });
+  ipcMain.handle('addons:folder', () => { shell.openPath(addons.dir()); });
 
   /* ------------------------------ app ----------------------------- */
   ipcMain.handle('app:info', () => ({

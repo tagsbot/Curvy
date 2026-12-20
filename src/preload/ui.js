@@ -25,6 +25,19 @@ contextBridge.exposeInMainWorld('curvy', {
 
   /* navigation */
   go: (input) => invoke('nav:go', input),
+  addonsList: () => invoke('addons:list'),
+  addonsInstallFile: () => invoke('addons:install-file'),
+  addonsInstallFolder: () => invoke('addons:install-folder'),
+  addonsInstallUrl: (url, name) => invoke('addons:install-url', url, name),
+  addonsInstallCatalogue: (id) => invoke('addons:install-catalogue', id),
+  addonsRefreshCatalogue: () => invoke('addons:refresh-catalogue'),
+  addonsToggle: (slug, on) => invoke('addons:toggle', slug, on),
+  addonsRemove: (slug) => invoke('addons:remove', slug),
+  addonsButtons: () => invoke('addons:buttons'),
+  addonsOpenPage: (slug, which) => invoke('addons:open-page', slug, which),
+  addonsClosePopup: () => invoke('addons:close-popup'),
+  addonsFolder: () => invoke('addons:folder'),
+
   back: () => invoke('nav:back'),
   forward: () => invoke('nav:forward'),
   reload: (hard) => invoke('nav:reload', hard),

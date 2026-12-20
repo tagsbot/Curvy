@@ -1,0 +1,33 @@
+{
+  "note": "Curvy cannot use the Chrome Web Store. These add-ons are open source and are fetched straight from their own release pages.",
+  "updated": "2026-12-21",
+  "items": [
+    {
+      "id": "ublock-origin",
+      "name": "uBlock Origin",
+      "author": "Raymond Hill",
+      "summary": "A second, heavier content blocker with its own filter lists. Curvy already blocks ads on its own, so install this only if you want uBlock's extra lists.",
+      "github": "gorhill/uBlock",
+      "asset": "\\.chromium\\.zip$",
+      "homepage": "https://github.com/gorhill/uBlock"
+    },
+    {
+      "id": "dark-reader",
+      "name": "Dark Reader",
+      "author": "Dark Reader Ltd",
+      "summary": "Full dark mode for every website, with contrast and sepia controls. More capable than Curvy's own force-dark button.",
+      "github": "darkreader/darkreader",
+      "asset": "chrome.*\\.zip$",
+      "homepage": "https://darkreader.org"
+    },
+    {
+      "id": "single-file",
+      "name": "SingleFile",
+      "author": "gildas-lormeau",
+      "summary": "Saves a complete web page, images and all, into one .html file.",
+      "github": "gildas-lormeau/SingleFile",
+      "asset": "chrome.*\\.zip$",
+      "homepage": "https://github.com/gildas-lormeau/SingleFile"
+    }
+  ]
+}

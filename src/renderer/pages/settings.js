@@ -49,6 +49,11 @@ function paintVPN(v) {
   bind('showBookmarksBar', 'showBookmarksBar', 'check');
   bind('videoDownloader', 'videoDownloader', 'check');
   bind('ytdlpEnabled', 'ytdlpEnabled', 'check');
+  bind('pdfViewer', 'pdfViewer', 'check');
+  bind('docEditor', 'docEditor', 'check');
+  bind('extensionsEnabled', 'extensionsEnabled', 'check');
+  document.getElementById('newdoc').onclick = () => api.go('curvy://doc');
+  document.getElementById('openaddons').onclick = () => api.go('curvy://addons');
 
   const helper = await api.mediaHelper();
   document.getElementById('helperinfo').textContent = helper.installed

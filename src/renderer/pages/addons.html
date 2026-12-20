@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Add-ons</title>
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="addons.css">
+<script src="theme.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Add-ons</h1>
+  <p class="sub">Extra features for Curvy. The ones built in are always here; extensions you add run on every page you visit.</p>
+
+  <div id="masteroff" class="banner" hidden>
+    Add-ons are switched off in Settings, so nothing below is running.
+    <button class="btn ghost" id="turnon">Turn them on</button>
+  </div>
+
+  <div class="section-title">Built into Curvy</div>
+  <div class="card" id="builtin"></div>
+
+  <div class="section-title">Installed extensions</div>
+  <div class="card" id="installed"></div>
+
+  <div class="toolbar" style="margin:14px 0 26px">
+    <button class="btn" id="inst-file">Install from .zip or .crx</button>
+    <button class="btn ghost" id="inst-folder">Load unpacked folder</button>
+    <button class="btn ghost" id="openfolder">Open add-ons folder</button>
+  </div>
+
+  <div class="section-title">Curvy catalogue</div>
+  <p class="sub" id="catnote" style="margin:-14px 0 14px"></p>
+  <div class="card" id="catalogue"></div>
+  <div class="toolbar" style="margin:14px 0 26px">
+    <button class="btn ghost" id="refresh">Check for new add-ons</button>
+  </div>
+
+  <div class="section-title">What works, and what does not</div>
+  <div class="card note-card">
+    <p><b>Curvy is not Google Chrome</b>, so the Chrome Web Store cannot install into it &mdash; that store only serves Chrome itself. Add-ons come from a file, a folder, or the catalogue above.</p>
+    <p>Older Manifest V2 extensions and the common parts of Manifest V3 work. Anything that depends on Google's own services &mdash; sync, account sign-in, the Web Store API, payments &mdash; does not.</p>
+    <p>An extension can read and change every page you open. Only install ones you trust.</p>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="addons.js"></script>
+</body></html>

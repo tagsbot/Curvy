@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.3.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.3.0-portable.exe` — runs without installing
+   * `Curvy-1.4.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.4.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -59,7 +59,20 @@ off in **Settings → Video downloader**.
 - **PDF editor** — add text, highlight, whiteout, draw/sign, and *replace existing text* (double-click it)
 - **PDF pages** — delete, rotate, reorder, extract a page, merge another PDF
 - **Spreadsheets** — open and edit .xlsx / .csv with a real grid, multiple sheets, number formats and live formulas (SUM, AVERAGE, IF, VLOOKUP, SUMIF, COUNTIF, ROUND, text functions and more); saves back to .xlsx with formulas intact
+- **Word documents** — open .docx in Curvy and edit it: text, bold/italic/underline/strikethrough, colour, font size, headings and Title, alignment, bullet and numbered lists, and tables. Saving writes back into the same file, so images, headers, footers, page setup and styles you did not touch survive untouched. **Menu -> New document** starts a blank one.
 - **Print preview** — detects your printers, with copies, page range, layout, paper size, margins, scale, colour and two-sided, plus Save as PDF
+
+Word, Excel and PDF files you open from the web go straight into these editors. Turn that off under **Settings -> Documents** if you would rather download them.
+
+### Add-ons
+- **Built-in modules** — ad blocker, cookie shield, video downloader, PDF editor, Word/Excel editor and the tab sleeper are all listed at `curvy://addons` with their own switches
+- **Chrome extensions** — install from a `.zip`, a `.crx`, or an unpacked folder; enable, disable and remove them from the same page
+- **Catalogue** — a short, curated list of open-source add-ons fetched from their own release pages, kept in `src/main/catalogue.json` so it can be updated without a new build
+- **Toolbar button** — add-ons with a popup get a button next to the menu
+
+> Curvy is not Google Chrome, so the Chrome Web Store cannot install into it — that store only serves Chrome.
+> Manifest V2 extensions and the common parts of V3 work; anything built on Google's own services (sync, account sign-in, the Web Store API, payments) does not.
+> An extension can read and change every page you open, so only install ones you trust.
 
 ### Privacy & blocking
 - **Ad & tracker blocker** — 250+ built-in rules, plus optional EasyList download for thousands more
@@ -130,7 +143,10 @@ src/
     blocker.js     ad/tracker blocking engine
     blocklist.json built-in filter list
     media.js       video detection + download engines (direct / ffmpeg / yt-dlp)
-    files.js       document open/save for the PDF and sheet pages
+    files.js       document open/save for the PDF, Word and sheet pages
+    addons.js      extension install/load/remove + catalogue
+    catalogue.json curated add-on list (safe to edit)
+    webrequest.js  single webRequest hub shared by every module
     print.js       print preview + printer handling
     vpn.js         proxy / free-server / Tor engine
     store.js       JSON storage (settings, history, bookmarks, downloads, session)
@@ -141,7 +157,8 @@ src/
     page.js        bridge for curvy:// pages + reading mode
   renderer/
     ui/            the browser chrome (tabs, toolbar, sidebar, panels)
-    pages/         curvy://newtab, history, bookmarks, downloads, settings, about
+    pages/         curvy://newtab, history, bookmarks, downloads, settings,
+                   about, pdf, doc, sheet, print, addons
 ```
 
 ## Theme

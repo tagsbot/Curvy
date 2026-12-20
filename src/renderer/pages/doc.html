@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' data: blob:">
+<title>Document</title>
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="pdf.css">
+<link rel="stylesheet" href="doc.css">
+<script src="theme.js" defer></script>
+</head>
+<body class="doc">
+
+<div id="bar">
+  <div class="grp">
+    <span id="fname" title="">Loading…</span>
+    <span id="dirty" class="dot" hidden title="Unsaved changes"></span>
+  </div>
+
+  <div class="grp">
+    <button class="tb" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="tb" id="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <span class="sep"></span>
+    <select id="pstyle" title="Paragraph style">
+      <option value="">Normal</option>
+      <option value="Title">Title</option>
+      <option value="Heading1">Heading 1</option>
+      <option value="Heading2">Heading 2</option>
+      <option value="Heading3">Heading 3</option>
+      <option value="Heading4">Heading 4</option>
+      <option value="Quote">Quote</option>
+    </select>
+    <select id="fsize" title="Font size">
+      <option value="">Size</option>
+      <option>8</option><option>9</option><option>10</option><option>11</option>
+      <option>12</option><option>14</option><option>16</option><option>18</option>
+      <option>20</option><option>24</option><option>28</option><option>32</option><option>48</option>
+    </select>
+  </div>
+
+  <div class="grp">
+    <button class="tb" id="b" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button class="tb" id="i" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button class="tb" id="u" title="Underline (Ctrl+U)"><u>U</u></button>
+    <button class="tb" id="s" title="Strikethrough"><s>S</s></button>
+    <input type="color" id="color" value="#000000" title="Text colour">
+    <button class="tb" id="clearfmt" title="Clear formatting"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7l6 10M15 7L9 17"/></svg></button>
+  </div>
+
+  <div class="grp">
+    <button class="tb" id="al" title="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+    <button class="tb" id="ac" title="Centre"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+    <button class="tb" id="ar" title="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+    <button class="tb" id="aj" title="Justify"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+    <span class="sep"></span>
+    <button class="tb" id="ul" title="Bulleted list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+    <button class="tb" id="ol" title="Numbered list"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 5h1v4M4 11h2l-2 3h2"/></svg></button>
+    <button class="tb" id="table" title="Insert table"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 5v14M15 5v14"/></svg></button>
+  </div>
+
+  <div class="grp">
+    <input id="search" placeholder="Find" size="12">
+    <span id="searchinfo" class="muted tiny"></span>
+  </div>
+
+  <div class="grp right">
+    <button class="tb lbl" id="btn-print"><svg viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 19H5v-7h14v7h-2M8 15h8v6H8z"/></svg> Print</button>
+    <button class="tb lbl primary" id="btn-save"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v6h7"/></svg> Save</button>
+  </div>
+</div>
+
+<div id="scroll">
+  <div id="page">
+    <div id="body-ed" contenteditable="true" spellcheck="true"></div>
+  </div>
+  <div id="loading">Opening document…</div>
+</div>
+
+<div id="status">
+  <span id="stats"></span>
+  <span class="grow"></span>
+  <span id="note" class="muted tiny"></span>
+</div>
+
+<div id="toast"></div>
+<script src="vendor/jszip.min.js"></script>
+<script src="doc.js"></script>
+</body></html>

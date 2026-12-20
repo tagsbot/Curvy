@@ -16,8 +16,9 @@ function isAllowed(p) { return allowed.has(path.resolve(p)); }
 const FILTERS = {
   pdf: [{ name: 'PDF documents', extensions: ['pdf'] }],
   sheet: [{ name: 'Spreadsheets', extensions: ['xlsx', 'xlsm', 'xls', 'csv', 'tsv'] }],
+  doc: [{ name: 'Word documents', extensions: ['docx', 'txt'] }],
   any: [
-    { name: 'Documents', extensions: ['pdf', 'xlsx', 'xlsm', 'xls', 'csv', 'tsv'] },
+    { name: 'Documents', extensions: ['pdf', 'docx', 'xlsx', 'xlsm', 'xls', 'csv', 'tsv', 'txt'] },
     { name: 'All files', extensions: ['*'] }
   ]
 };
@@ -40,6 +41,7 @@ function pageFor(fileOrUrl) {
   const src = /^https?:/i.test(fileOrUrl) ? fileOrUrl : 'file://' + String(fileOrUrl).replace(/\\/g, '/');
   if (ext === '.pdf') return 'curvy://pdf/?src=' + encodeURIComponent(src);
   if (['.xlsx', '.xlsm', '.xls', '.csv', '.tsv'].includes(ext)) return 'curvy://sheet/?src=' + encodeURIComponent(src);
+  if (['.docx', '.txt'].includes(ext)) return 'curvy://doc/?src=' + encodeURIComponent(src);
   return src;
 }
 
@@ -90,7 +92,12 @@ async function saveFile(win, { data, name, targetPath, saveAs }) {
     const res = await dialog.showSaveDialog(win, {
       title: 'Save file',
       defaultPath: path.join(out ? path.dirname(out) : app.getPath('documents'), name || 'document'),
-      filters: path.extname(name || '').toLowerCase() === '.pdf' ? FILTERS.pdf : FILTERS.sheet
+      filters: (() => {
+        const e = path.extname(name || '').toLowerCase();
+        if (e === '.pdf') return FILTERS.pdf;
+        if (e === '.docx' || e === '.txt') return FILTERS.doc;
+        return FILTERS.sheet;
+      })()
     });
     if (res.canceled || !res.filePath) return { ok: false, cancelled: true };
     out = res.filePath;

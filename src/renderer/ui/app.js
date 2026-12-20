@@ -219,6 +219,28 @@ function positionPanels() {
   place('#suggestions', '#omnibox', 'left');
   place('#bmpanel', '#side-bookmarks', 'left');
   place('#mediapanel', '#media-btn', 'right');
+  place('#addonspanel', '#addons-btn', 'right');
+}
+
+async function openAddonsPanel() {
+  const box = $('#addonslist');
+  box.innerHTML = '<div class="menu-row muted"><span>Loading…</span></div>';
+  openPanel('#addonspanel');
+  let items = [];
+  try { items = await window.curvy.addonsButtons(); } catch (e) { items = []; }
+  if (!items.length) {
+    box.innerHTML = '<div class="menu-row muted"><span>No add-ons with a button yet</span></div>';
+    return;
+  }
+  box.innerHTML = '';
+  for (const a of items) {
+    const row = document.createElement('div');
+    row.className = 'menu-row';
+    row.innerHTML = (a.icon ? '<img src="' + a.icon + '" style="width:16px;height:16px;object-fit:contain;margin-right:8px">' : '')
+      + '<span>' + a.name.replace(/[&<>]/g, '') + '</span>';
+    row.onclick = () => { closePanels(); window.curvy.addonsOpenPage(a.slug, 'popup'); };
+    box.appendChild(row);
+  }
 }
 
 function openPanel(sel, freePos, custom) {
@@ -284,6 +306,8 @@ async function handleAction(act) {
     case 'settings': c.newTab('curvy://settings'); break;
     case 'about': c.newTab('curvy://about'); break;
     case 'openfile': c.openFileDialog('any'); break;
+    case 'newdoc': c.newTab('curvy://doc'); break;
+    case 'addons': c.newTab('curvy://addons'); break;
     case 'find': openFind(); break;
     case 'reader': c.toggleReader(); break;
     case 'print': c.print(); break;
@@ -662,6 +686,10 @@ $('#darkmode').onclick = () => window.curvy.toggleDark();
 $('#shield').onclick = openShield;
 $('#vpn-btn').onclick = openVPN;
 $('#menu-btn').onclick = () => { buildMainMenu(); openPanel('#menu'); };
+$('#addons-btn').onclick = () => openAddonsPanel();
+$('#addonspanel').querySelectorAll('[data-act]').forEach((r) => {
+  r.onclick = () => { closePanels(); window.curvy.newTab('curvy://addons'); };
+});
 $('#min').onclick = () => window.curvy.minimize();
 $('#max').onclick = () => window.curvy.maximize();
 $('#closewin').onclick = () => window.curvy.close();

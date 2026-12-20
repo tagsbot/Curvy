@@ -9,6 +9,7 @@ const vpn = require('./vpn');
 const media = require('./media');
 const files = require('./files');
 const hub = require('./webrequest');
+const addons = require('./addons');
 const tabsmod = require('./tabs');
 const ipc = require('./ipc');
 
@@ -148,15 +149,28 @@ function wireDownloads(ses) {
   });
 }
 
-/* --------------------- open PDFs in Curvy's viewer ------------------ */
+/* ------------- open documents in Curvy's own viewers ---------------- */
+const DOC_ROUTES = [
+  { ext: ['.pdf'], page: 'pdf', setting: 'pdfViewer' },
+  { ext: ['.docx'], page: 'doc', setting: 'docEditor' },
+  { ext: ['.xlsx', '.xlsm', '.csv'], page: 'sheet', setting: 'docEditor' }
+];
+
 function wirePdfViewer(ses) {
   hub.onBeforeRequest(ses, (details) => {
-    if (details.resourceType !== 'mainFrame' || !store.getSettings().pdfViewer) return null;
+    if (details.resourceType !== 'mainFrame') return null;
     if (details.url.startsWith('curvy://')) return null;
     let parsed;
     try { parsed = new URL(details.url); } catch (e) { return null; }
-    if (!parsed.pathname.toLowerCase().endsWith('.pdf')) return null;
-    return { redirectURL: 'curvy://pdf/?src=' + encodeURIComponent(details.url) };
+    const path = parsed.pathname.toLowerCase();
+    const settings = store.getSettings();
+    for (const r of DOC_ROUTES) {
+      if (!settings[r.setting]) continue;
+      if (r.ext.some((e) => path.endsWith(e))) {
+        return { redirectURL: 'curvy://' + r.page + '/?src=' + encodeURIComponent(details.url) };
+      }
+    }
+    return null;
   });
 }
 
@@ -255,6 +269,7 @@ app.whenReady().then(async () => {
   wirePermissions(ses);
   wireShortcuts();
   ipc.register();
+  await addons.init(ses, store.getSettings());
   Menu.setApplicationMenu(null);
   const themePref = store.getSettings().theme || 'light';
   nativeTheme.themeSource = themePref === 'system' ? 'system' : themePref;

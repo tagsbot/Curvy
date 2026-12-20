@@ -53,6 +53,7 @@
       <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/></svg>
       <span id="vpn-label">VPN</span>
     </button>
+    <button id="addons-btn" class="icon-btn" title="Add-ons"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 014 0v1h3a1 1 0 011 1v3h1a2 2 0 010 4h-1v3a1 1 0 01-1 1h-3v-1a2 2 0 00-4 0v1H6a1 1 0 01-1-1v-3H4a2 2 0 010-4h1V6a1 1 0 011-1h4z"/></svg></button>
     <button id="menu-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 
@@ -107,6 +108,7 @@
     </span>
   </div>
   <div class="menu-row" data-act="openfile"><span>Open file…</span><kbd>Ctrl O</kbd></div>
+  <div class="menu-row" data-act="newdoc"><span>New document</span></div>
   <div class="menu-row" data-act="find"><span>Find on page</span><kbd>Ctrl F</kbd></div>
   <div class="menu-row" data-act="reader"><span>Reading mode</span></div>
   <div class="menu-row" data-act="shot"><span>Full-page screenshot</span><kbd>Ctrl ⇧ S</kbd></div>
@@ -114,6 +116,7 @@
   <div class="menu-row" data-act="save"><span>Save page</span><kbd>Ctrl S</kbd></div>
   <div class="menu-sep"></div>
   <div class="menu-row" data-act="bmbar"><span>Show bookmarks bar</span><kbd>Ctrl B</kbd></div>
+  <div class="menu-row" data-act="addons"><span>Add-ons</span></div>
   <div class="menu-row" data-act="settings"><span>Settings</span></div>
   <div class="menu-row" data-act="devtools"><span>Developer tools</span><kbd>F12</kbd></div>
   <div class="menu-sep"></div>
@@ -163,6 +166,13 @@
     <button id="vpn-checkip" class="btn ghost">Check my IP</button>
     <span id="vpn-ip" class="muted tiny"></span>
   </div>
+</div>
+
+<div id="addonspanel" class="panel">
+  <div class="panel-head"><strong>Add-ons</strong></div>
+  <div id="addonslist"></div>
+  <div class="menu-sep"></div>
+  <div class="menu-row" data-act="addons"><span>Manage add-ons</span></div>
 </div>
 
 <div id="mediapanel" class="panel">

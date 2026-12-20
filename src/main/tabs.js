@@ -319,6 +319,7 @@ class CurvyWindow {
     this.chrome = { top: 84, sidebar: 48 };
     this.overlay = false;
     this.findOpen = false;
+    this.popup = null;
 
     this.session = incognito
       ? session.fromPartition('curvy-private-' + Date.now(), { cache: false })
@@ -365,6 +366,7 @@ class CurvyWindow {
     this.win.on('maximize', () => { this.layout(); this.broadcast(); });
     this.win.on('unmaximize', () => { this.layout(); this.broadcast(); });
     this.win.on('closed', () => {
+      this.hideAddonPopup();
       windows.delete(this);
       for (const t of this.tabs.values()) t.destroy();
       if (this.incognito) this.session.clearStorageData().catch(() => {});
@@ -384,6 +386,7 @@ class CurvyWindow {
   layout() {
     const b = this.win.getContentBounds();
     this.ui.setBounds({ x: 0, y: 0, width: b.width, height: b.height });
+    this.layoutPopup();
     const tab = this.activeTab;
     if (tab && tab.view) {
       tab.view.setBounds({
@@ -403,6 +406,7 @@ class CurvyWindow {
   /* When a dropdown/menu opens, the UI must sit above the page. */
   setOverlay(on) {
     this.overlay = !!on;
+    if (on) this.hideAddonPopup();
     const tab = this.activeTab;
     if (on) {
       this.win.contentView.addChildView(this.ui);      // re-add => on top
@@ -410,6 +414,62 @@ class CurvyWindow {
       this.win.contentView.addChildView(tab.view);     // page back on top
     }
     this.layout();
+  }
+
+  /* ----------------------- add-on popup window ----------------------- */
+  showAddonPopup(slug, url) {
+    this.hideAddonPopup();
+    const view = new WebContentsView({
+      webPreferences: { contextIsolation: true, nodeIntegration: false, session: this.session }
+    });
+    this.popup = { slug, view };
+    try { view.setBorderRadius(12); } catch (e) { /* older Electron */ }
+    view.setBackgroundColor('#FFFFFF');
+    this.win.contentView.addChildView(view);
+    this.layoutPopup();
+    view.webContents.loadURL(url).catch((e) => {
+      console.error('[addons] popup failed', e.message);
+      this.hideAddonPopup();
+    });
+    // behave like a popup: close as soon as the user clicks away
+    view.webContents.once('did-finish-load', () => {
+      try { view.webContents.focus(); } catch (e) {}
+      setTimeout(() => {
+        if (this.popup && this.popup.view === view) {
+          view.webContents.on('blur', () => {
+            if (this.popup && this.popup.view === view) this.hideAddonPopup();
+          });
+        }
+      }, 400);
+    });
+    view.webContents.on('before-input-event', (e, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape') { e.preventDefault(); this.hideAddonPopup(); }
+    });
+    view.webContents.setWindowOpenHandler(({ url: u }) => {
+      if (/^https?:/i.test(u)) this.newTab(u);
+      return { action: 'deny' };
+    });
+  }
+
+  layoutPopup() {
+    if (!this.popup) return;
+    const b = this.win.getContentBounds();
+    const w = 380, h = 520;
+    this.popup.view.setBounds({
+      x: Math.max(this.chrome.sidebar, b.width - w - 12),
+      y: this.chrome.top - 6,
+      width: Math.min(w, Math.max(240, b.width - this.chrome.sidebar - 12)),
+      height: Math.min(h, Math.max(200, b.height - this.chrome.top - 20))
+    });
+  }
+
+  hideAddonPopup() {
+    if (!this.popup) return;
+    try {
+      this.win.contentView.removeChildView(this.popup.view);
+      this.popup.view.webContents.close();
+    } catch (e) { /* already gone */ }
+    this.popup = null;
   }
 
   /* --------------------------- tab plumbing -------------------------- */
@@ -438,6 +498,7 @@ class CurvyWindow {
   activate(id) {
     const tab = this.tabs.get(id);
     if (!tab) return;
+    this.hideAddonPopup();
     const prev = this.activeTab;
     if (prev && prev !== tab) this.detach(prev);
     this.activeId = id;
