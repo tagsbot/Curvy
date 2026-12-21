@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('curvy', {
 
   /* navigation */
   go: (input) => invoke('nav:go', input),
+  licenceStatus: () => invoke('licence:status'),
+  updateStatus: () => invoke('update:status'),
+  updateCheck: () => invoke('update:check'),
+  onUpdate: (fn) => on('curvy:update', fn),
   addonsList: () => invoke('addons:list'),
   addonsInstallFile: () => invoke('addons:install-file'),
   addonsInstallFolder: () => invoke('addons:install-folder'),

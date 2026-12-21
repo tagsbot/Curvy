@@ -57,6 +57,22 @@ const DEFAULT_SETTINGS = {
   customFilterUrl: 'https://easylist.to/easylist/easylist.txt'
 };
 
-const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'doc', 'print', 'addons', 'insecure'];
+/* ------------------------------------------------------------------
+   Publisher identity for members-only builds.
 
-module.exports = { BRAND, PATHS, SEARCH_ENGINES, DEFAULT_SETTINGS, INTERNAL_PAGES };
+   Leave `key` empty and Curvy behaves exactly as a normal browser:
+   no activation screen, no licence checks, no policy fetching.
+
+   To switch licensing on: open curvy://admin, generate a publisher
+   keypair, keep the private key file on your own PC, and paste the
+   PUBLIC key below. Then rebuild. Only keys signed with your private
+   key will activate that build.
+------------------------------------------------------------------- */
+const PUBLISHER = {
+  name: '',
+  key: ''          // base64 Ed25519 public key (SPKI DER)
+};
+
+const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'doc', 'print', 'addons', 'insecure', 'activate', 'admin'];
+
+module.exports = { BRAND, PATHS, SEARCH_ENGINES, DEFAULT_SETTINGS, INTERNAL_PAGES, PUBLISHER };

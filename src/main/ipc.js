@@ -12,12 +12,29 @@ const printer = require('./print');
 const addons = require('./addons');
 const tabsmod = require('./tabs');
 const security = require('./security');
+const licence = require('./licence');
+const updater = require('./updater');
 
 /* Every handler below is registered through this guard, so a web page
    that somehow gets hold of the bridge still cannot call any of them.
    See security.js - the check is on the URL of the frame that sent the
    message, not on anything the renderer claims about itself. */
 const ipcMain = security.guardIpc(rawIpc);
+
+/* The publisher can fix some settings for everyone. Applying the
+   policy writes those values into the store and the UI shows them as
+   locked, so a member cannot drift away from them. */
+function applyPolicy() {
+  const forced = licence.forcedSettings();
+  if (!forced || !Object.keys(forced).length) return;
+  store.setSettings(forced);
+  if (forced.theme) {
+    try { require('electron').nativeTheme.themeSource = forced.theme; } catch (e) {}
+  }
+  tabsmod.allWindows().forEach((w) => {
+    if (!w.ui.webContents.isDestroyed()) w.ui.webContents.send('curvy:settings', store.getSettings());
+  });
+}
 
 function win(event) {
   return tabsmod.windowFor(event.sender) || tabsmod.focusedWindow();
@@ -71,7 +88,13 @@ function register() {
   });
 
   /* -------------------------- navigation -------------------------- */
-  ipcMain.handle('nav:go', (e, input) => { const t = activeTab(e); t && t.navigate(input); });
+  ipcMain.handle('nav:go', (e, input) => {
+    const w = win(e);
+    const t = activeTab(e);
+    if (!t) return;
+    const target = tabsmod.normalizeInput(String(input || ''));
+    t.navigate((w && w.gated(target)) || target);
+  });
   ipcMain.handle('nav:back', (e) => { const t = activeTab(e); t && t.back(); });
   ipcMain.handle('nav:forward', (e) => { const t = activeTab(e); t && t.forward(); });
   ipcMain.handle('nav:reload', (e, hard) => { const t = activeTab(e); t && t.reload(hard); });
@@ -183,6 +206,8 @@ function register() {
   /* ---------------------------- settings -------------------------- */
   ipcMain.handle('settings:get', () => ({
     settings: store.getSettings(),
+    locked: Object.keys(licence.forcedSettings()),
+    licence: licence.status(),
     engines: SEARCH_ENGINES,
     brand: BRAND,
     version: app.getVersion(),
@@ -193,6 +218,10 @@ function register() {
     userData: app.getPath('userData')
   }));
   ipcMain.handle('settings:set', (e, patch) => {
+    const forced = licence.forcedSettings();
+    for (const k of Object.keys(forced)) {
+      if (k in (patch || {})) delete patch[k];      // the publisher decides this one
+    }
     const s = store.setSettings(patch);
     if (patch && patch.extensionsEnabled !== undefined) {
       if (patch.extensionsEnabled) addons.enableAll();
@@ -396,6 +425,58 @@ function register() {
     sandboxed: true
   }));
 
+  /* ----------------------------- licence -------------------------- */
+  ipcMain.handle('licence:status', () => licence.status());
+  ipcMain.handle('licence:activate', (e, key) => {
+    const r = licence.activate(key);
+    if (r.ok) {
+      licence.refreshPolicy().then((p) => { if (p.ok) applyPolicy(); }).catch(() => {});
+      tabsmod.allWindows().forEach((w) => w.broadcast());
+    }
+    return r;
+  });
+  ipcMain.handle('licence:deactivate', () => licence.deactivate());
+  ipcMain.handle('licence:refresh-policy', async () => {
+    const r = await licence.refreshPolicy();
+    if (r.ok) applyPolicy();
+    return r;
+  });
+
+  /* publisher tooling - useless without the private key */
+  ipcMain.handle('admin:keypair', () => licence.generateKeypair());
+  ipcMain.handle('admin:public-from-private', (e, priv) => {
+    try { return { ok: true, publicKey: licence.publicFromPrivate(priv) }; }
+    catch (err) { return { ok: false, error: 'That is not a valid Curvy private key.' }; }
+  });
+  ipcMain.handle('admin:issue', (e, priv, claims) => {
+    try { return { ok: true, key: licence.issueKey(priv, claims) }; }
+    catch (err) { return { ok: false, error: err.message }; }
+  });
+  ipcMain.handle('admin:sign-policy', (e, priv, policyObj) => {
+    try { return { ok: true, json: licence.signPolicy(priv, policyObj) }; }
+    catch (err) { return { ok: false, error: err.message }; }
+  });
+  ipcMain.handle('admin:save-text', async (e, name, text) => {
+    const w = win(e);
+    const res = await dialog.showSaveDialog(w ? w.win : null, { defaultPath: name });
+    if (res.canceled || !res.filePath) return { ok: false, cancelled: true };
+    try { fs.writeFileSync(res.filePath, text, 'utf8'); return { ok: true, path: res.filePath }; }
+    catch (err) { return { ok: false, error: err.message }; }
+  });
+  ipcMain.handle('admin:load-text', async (e) => {
+    const w = win(e);
+    const res = await dialog.showOpenDialog(w ? w.win : null, { properties: ['openFile'] });
+    if (res.canceled || !res.filePaths.length) return { ok: false, cancelled: true };
+    try { return { ok: true, text: fs.readFileSync(res.filePaths[0], 'utf8'), path: res.filePaths[0] }; }
+    catch (err) { return { ok: false, error: err.message }; }
+  });
+
+  /* ----------------------------- updates -------------------------- */
+  ipcMain.handle('update:status', () => updater.status());
+  ipcMain.handle('update:check', () => updater.check(true));
+  ipcMain.handle('update:download', () => updater.download());
+  ipcMain.handle('update:install', () => updater.install());
+
   /* ------------------------------ app ----------------------------- */
   ipcMain.handle('app:info', () => ({
     name: BRAND.name,
@@ -411,4 +492,4 @@ function register() {
   });
 }
 
-module.exports = { register, broadcastAll, refreshAll };
+module.exports = { applyPolicy, register, broadcastAll, refreshAll };

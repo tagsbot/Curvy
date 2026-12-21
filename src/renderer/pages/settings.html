@@ -28,6 +28,17 @@
     <div class="field"><div><div class="lab">Filter lists</div><div class="hint" id="filterinfo">—</div></div><button class="btn ghost" id="updatefilters">Update now</button></div>
   </div>
 
+  <div class="section-title">Updates</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Version</div><div class="hint" id="updinfo">—</div></div><button class="btn ghost" id="updcheck">Check for updates</button></div>
+    <div class="field" id="updrow" hidden><div><div class="lab" id="updtitle">—</div><div class="hint" id="updnotes"></div></div><button class="btn" id="updact">Download</button></div>
+  </div>
+
+  <div class="section-title">Licence</div>
+  <div class="card" id="liccard">
+    <div class="field"><div><div class="lab" id="licstate">—</div><div class="hint" id="licinfo"></div></div><button class="btn ghost" id="licopen">Open activation</button></div>
+  </div>
+
   <div class="section-title">Security</div>
   <div class="card">
     <div class="field"><div><div class="lab">Always try HTTPS first</div><div class="hint">Plain http pages can be read and rewritten by anyone on your network. Curvy asks before loading one.</div></div><input type="checkbox" class="sw" id="httpsOnly"></div>

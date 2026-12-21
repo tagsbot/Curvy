@@ -1,7 +1,7 @@
 {
   "name": "curvy-browser",
   "productName": "Curvy",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Curvy - a fast, private web browser with a built-in ad blocker, free VPN, and PDF, Word and Excel editors",
   "author": {
     "name": "Nisar",
@@ -77,9 +77,17 @@
     },
     "asarUnpack": [
       "**/node_modules/ffmpeg-static/**"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tagsbot",
+        "repo": "Curvy"
+      }
     ]
   },
   "dependencies": {
+    "electron-updater": "^6.3.9",
     "ffmpeg-static": "^5.2.0",
     "jszip": "^3.10.1",
     "pdf-lib": "^1.17.1",

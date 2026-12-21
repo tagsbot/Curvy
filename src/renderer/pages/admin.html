@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Curvy publisher</title>
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="admin.css">
+<script src="theme.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <h1>Publisher tools</h1>
+  <p class="sub">Issue licence keys, set what members can change, and withdraw access. Everything here happens on this computer &mdash; nothing is uploaded.</p>
+
+  <div class="banner" id="locked">
+    <div>
+      <b>Your signing key is not loaded.</b>
+      <div class="hint">Load it to issue keys, or create one if this is your first time. The key stays in memory until you close this tab.</div>
+    </div>
+    <div class="acts">
+      <button class="btn" id="loadkey">Load signing key</button>
+      <button class="btn ghost" id="newkey">Create one</button>
+    </div>
+  </div>
+
+  <div id="setup" class="card" hidden>
+    <div class="section-title" style="margin-top:0">Your new signing key</div>
+    <p class="hint">Two halves. Keep the private one; publish the public one.</p>
+    <label>Private key &mdash; never share this, never commit it</label>
+    <textarea id="privout" rows="3" readonly></textarea>
+    <div class="row"><button class="btn" id="saveprivate">Save private key to a file</button></div>
+    <label style="margin-top:18px">Public key &mdash; paste this into <code>src/main/config.js</code> under <code>PUBLISHER.key</code>, then rebuild</label>
+    <textarea id="pubout" rows="2" readonly></textarea>
+    <div class="row"><button class="btn ghost" id="copypub">Copy public key</button></div>
+    <p class="hint">Until that public key is in a build and that build is installed, licence checking stays switched off and Curvy works as a normal browser.</p>
+  </div>
+
+  <div id="tools" hidden>
+    <div class="section-title">Issue a licence key</div>
+    <div class="card">
+      <div class="grid2">
+        <div><label>Member name</label><input id="m-name" placeholder="Ali Raza"></div>
+        <div><label>Member id</label><input id="m-id" placeholder="m-0001"></div>
+        <div><label>Expires</label><input id="m-exp" type="date"></div>
+        <div><label>Note (optional)</label><input id="m-note" placeholder="office PC"></div>
+      </div>
+      <label>Policy URL (optional)</label>
+      <input id="m-policy" placeholder="https://raw.githubusercontent.com/tagsbot/Curvy/main/policy.json">
+      <p class="hint">If you set this, that member's Curvy fetches your signed settings file and applies it. Leave it empty and their copy never contacts anything.</p>
+      <div class="row">
+        <button class="btn" id="issue">Issue key</button>
+        <button class="btn ghost" id="addmember">Issue and add to list</button>
+      </div>
+      <label style="margin-top:16px">Licence key &mdash; send this to the member</label>
+      <textarea id="keyout" rows="3" readonly placeholder="the key appears here"></textarea>
+      <div class="row"><button class="btn ghost" id="copykey">Copy key</button></div>
+    </div>
+
+    <div class="section-title">Members</div>
+    <div class="card">
+      <div id="memberlist"><div class="empty">No members yet.</div></div>
+      <div class="row">
+        <button class="btn ghost" id="savemembers">Save list to a file</button>
+        <button class="btn ghost" id="loadmembers">Load list from a file</button>
+      </div>
+      <p class="hint">This list is only your own record. Curvy does not read it; withdrawing access is done through the policy file below.</p>
+    </div>
+
+    <div class="section-title">Policy &mdash; settings you control for everyone</div>
+    <div class="card">
+      <p class="hint">Anything you tick here is applied on every member's copy and shown to them as locked, so they cannot change it back.</p>
+      <div class="pol">
+        <label class="ck"><input type="checkbox" id="p-theme-on"> Force theme</label>
+        <select id="p-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+      </div>
+      <div class="pol"><label class="ck"><input type="checkbox" id="p-ads-on"> Force the ad blocker</label>
+        <select id="p-ads"><option value="true">On</option><option value="false">Off</option></select></div>
+      <div class="pol"><label class="ck"><input type="checkbox" id="p-ext-on"> Force add-ons</label>
+        <select id="p-ext"><option value="true">Allowed</option><option value="false">Blocked</option></select></div>
+      <div class="pol"><label class="ck"><input type="checkbox" id="p-https-on"> Force HTTPS first</label>
+        <select id="p-https"><option value="true">On</option><option value="false">Off</option></select></div>
+
+      <label style="margin-top:16px">Withdraw access &mdash; member ids, one per line</label>
+      <textarea id="p-revoked" rows="3" placeholder="m-0004"></textarea>
+
+      <div class="grid2" style="margin-top:14px">
+        <div><label>Minimum version members must run</label><input id="p-minver" placeholder="1.6.0"></div>
+        <div><label>Policy version (raise it each time)</label><input id="p-version" value="1"></div>
+      </div>
+
+      <div class="row">
+        <button class="btn" id="buildpolicy">Sign policy</button>
+        <button class="btn ghost" id="savepolicy">Save policy.json</button>
+      </div>
+      <textarea id="policyout" rows="7" readonly placeholder="the signed policy appears here"></textarea>
+      <p class="hint">Upload <code>policy.json</code> to the URL you put in members' keys. Curvy refuses a policy whose signature does not match, and refuses one older than the version already installed.</p>
+    </div>
+  </div>
+
+  <div class="section-title">What this can and cannot do</div>
+  <div class="card note-card">
+    <p>A licence key is a short message signed with your private key. Curvy checks it with the public key built into the app, so activation works offline and nobody can produce a key without your private key.</p>
+    <p><b>It will not stop a determined, technical person.</b> The whole program sits on their computer, so the check can be patched out of their own copy. No licence system in any downloadable app escapes that. Treat this as control over who you hand Curvy to and who keeps getting updates &mdash; not as unbreakable protection.</p>
+    <p>If you lose the private key you cannot issue or withdraw anything again, and you would have to ship a new build with a new public key. Back it up offline.</p>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="admin.js"></script>
+</body></html>

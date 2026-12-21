@@ -53,6 +53,75 @@ function paintVPN(v) {
   bind('pdfViewer', 'pdfViewer', 'check');
   bind('docEditor', 'docEditor', 'check');
   bind('extensionsEnabled', 'extensionsEnabled', 'check');
+  /* settings the publisher has fixed are shown but cannot be changed */
+  function paintLocks(locked) {
+    (locked || []).forEach((key) => {
+      const el = document.getElementById(key);
+      if (!el) return;
+      el.disabled = true;
+      const field = el.closest('.field');
+      if (field && !field.querySelector('.locknote')) {
+        const n = document.createElement('div');
+        n.className = 'hint locknote';
+        n.textContent = 'Set by the publisher';
+        const label = field.querySelector('.hint');
+        if (label) label.after(n); else field.appendChild(n);
+      }
+    });
+  }
+
+  function paintLicence(lic) {
+    if (!lic) return;
+    const card = document.getElementById('liccard');
+    if (!lic.required) {
+      document.getElementById('licstate').textContent = 'Not required';
+      document.getElementById('licinfo').textContent = 'This build is not locked to a member list.';
+      document.getElementById('licopen').hidden = true;
+      return;
+    }
+    const names = { ok: 'Activated', none: 'Not activated', expired: 'Expired',
+                    revoked: 'Withdrawn', invalid: 'Invalid key', mismatch: 'Wrong computer' };
+    document.getElementById('licstate').textContent = names[lic.status] || lic.status;
+    const bits = [lic.message];
+    if (lic.member && lic.member.name) bits.push('Licensed to ' + lic.member.name);
+    if (lic.expires) bits.push('Valid until ' + new Date(lic.expires * 1000).toDateString());
+    if (lic.policy) bits.push('Publisher settings v' + lic.policy.version);
+    document.getElementById('licinfo').textContent = bits.filter(Boolean).join(' \u00b7 ');
+  }
+  document.getElementById('licopen').onclick = () => api.go('curvy://activate');
+
+  function paintUpdate(u) {
+    if (!u) return;
+    document.getElementById('updinfo').textContent =
+      'Curvy ' + u.current + (u.supported ? '' : ' \u00b7 updates only work in an installed copy')
+      + (u.error ? ' \u00b7 ' + u.error : '');
+    const row = document.getElementById('updrow');
+    const act = document.getElementById('updact');
+    if (!u.available) { row.hidden = true; return; }
+    row.hidden = false;
+    document.getElementById('updtitle').textContent =
+      'Curvy ' + u.available.version + ' is available' + (u.required ? ' \u2014 required by the publisher' : '');
+    document.getElementById('updnotes').textContent = u.available.notes || '';
+    act.textContent = u.busy ? (u.progress ? u.progress + '%' : 'Working\u2026')
+                    : u.downloaded ? 'Restart to install' : 'Download';
+    act.disabled = !!u.busy;
+    act.onclick = () => (u.downloaded ? api.updateInstall() : api.updateDownload());
+  }
+  api.updateStatus().then(paintUpdate).catch(() => {});
+  api.onUpdate(paintUpdate);
+  document.getElementById('updcheck').onclick = async (e) => {
+    e.target.textContent = 'Checking\u2026';
+    const r = await api.updateCheck();
+    e.target.textContent = 'Check for updates';
+    const u = await api.updateStatus();
+    paintUpdate(u);
+    if (!r.ok) return;
+    if (!u.available) document.getElementById('updinfo').textContent = 'Curvy ' + u.current + ' \u2014 up to date';
+  };
+
+  paintLocks(S.locked);
+  paintLicence(S.licence);
+
   api.securityReport().then((r) => {
     document.getElementById('secinfo').textContent =
       'Every page runs in a sandboxed process with no access to your files or to Windows. '

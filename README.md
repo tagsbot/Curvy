@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.5.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.5.0-portable.exe` — runs without installing
+   * `Curvy-1.6.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.6.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -91,6 +91,15 @@ Word, Excel and PDF files you open from the web go straight into these editors. 
 - **No debugging port in a release build** — a packaged Curvy refuses to start with remote debugging enabled, so nothing else on the machine can drive your signed-in browser
 - **Zero telemetry** — Curvy has no server of its own and sends nothing anywhere
 
+### Members-only mode (optional, off by default)
+- **Licence keys** — signed with your own key and checked offline, so activation needs no server and no account
+- **Publisher tools** at `curvy://admin` — create your signing key, issue keys with expiry dates, keep a member list
+- **Policy file** — fix settings for everyone (theme, ad blocker, add-ons, HTTPS-first); members see them as locked
+- **Withdraw access** — revoke a member id in the policy; Curvy also refuses a replayed older policy
+- **Updates** — Curvy tells you when a new release exists and installs it when you say so, never on its own
+
+Leave `PUBLISHER.key` empty in `src/main/config.js` and none of this exists: no activation screen, nothing contacted. Setup, and the honest limits, are in [docs/MEMBERS-AND-LICENSING.md](docs/MEMBERS-AND-LICENSING.md).
+
 ### Proxy
 - **Free public proxies were removed in 1.5.0.** They were run by strangers who could read and rewrite anything that was not HTTPS — the opposite of what a privacy browser should do.
 - **Your own proxy** — SOCKS5/SOCKS4/HTTP endpoint you entered yourself, e.g. from a paid VPN
@@ -154,6 +163,8 @@ src/
     vpn.js         proxy / Tor engine (no public proxy lists)
     security.js    sandbox presets, IPC sender checks, navigation and
                    download rules, HTTPS-first
+    licence.js     offline licence keys, signed publisher policy
+    updater.js     update checks against the releases page
     store.js       JSON storage (settings, history, bookmarks, downloads, session)
     ipc.js         all IPC handlers
     config.js      brand colours + defaults  <-- change branding here
@@ -163,7 +174,8 @@ src/
   renderer/
     ui/            the browser chrome (tabs, toolbar, sidebar, panels)
     pages/         curvy://newtab, history, bookmarks, downloads, settings,
-                   about, pdf, doc, sheet, print, addons
+                   about, pdf, doc, sheet, print, addons, activate,
+                   admin, insecure
 ```
 
 ## Signing the installer

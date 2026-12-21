@@ -4,6 +4,7 @@ const { BaseWindow, WebContentsView, Menu, clipboard, shell, dialog, session, na
 const { BRAND, PATHS, SEARCH_ENGINES } = require('./config');
 const store = require('./store');
 const security = require('./security');
+const licence = require('./licence');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
 const media = require('./media');
@@ -492,8 +493,21 @@ class CurvyWindow {
     try { this.win.contentView.removeChildView(tab.view); } catch (e) {}
   }
 
+  /* Until this copy is activated, every tab lands on the activation
+     page. Curvy's own activation, about and publisher pages stay
+     reachable so the user can read the screen and type a key. */
+  gated(url) {
+    if (!licence.required()) return null;
+    if (licence.evaluate().status === 'ok') return null;
+    const u = String(url || '');
+    if (/^curvy:\/\/(activate|about|admin)/.test(u)) return null;
+    return internalURL('activate');
+  }
+
   newTab(url, opts = {}) {
-    const tab = new Tab(this, { url: url ? normalizeInput(url) : internalURL('newtab'), background: opts.background });
+    let target = url ? normalizeInput(url) : internalURL('newtab');
+    target = this.gated(target) || target;
+    const tab = new Tab(this, { url: target, background: opts.background });
     this.tabs.set(tab.id, tab);
     const at = typeof opts.index === 'number' ? opts.index : this.order.length;
     this.order.splice(at, 0, tab.id);

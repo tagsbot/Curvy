@@ -10,6 +10,8 @@ const media = require('./media');
 const files = require('./files');
 const hub = require('./webrequest');
 const security = require('./security');
+const licence = require('./licence');
+const updater = require('./updater');
 const addons = require('./addons');
 const tabsmod = require('./tabs');
 const ipc = require('./ipc');
@@ -311,6 +313,15 @@ app.whenReady().then(async () => {
   wirePermissions(ses);
   wireShortcuts();
   ipc.register();
+
+  licence.load();
+  licence.evaluate();
+  ipc.applyPolicy();
+  updater.init((st) => ipc.broadcastAll('curvy:update', st));
+  /* refresh the publisher policy in the background - it can withdraw a
+     licence or change a forced setting */
+  licence.refreshPolicy().then((r) => { if (r.ok) ipc.applyPolicy(); }).catch(() => {});
+
   await addons.init(ses, store.getSettings());
   Menu.setApplicationMenu(null);
   const themePref = store.getSettings().theme || 'light';

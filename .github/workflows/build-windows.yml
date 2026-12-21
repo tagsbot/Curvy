@@ -48,13 +48,16 @@ jobs:
           tag_name: v${{ steps.ver.outputs.v }}
           name: Curvy ${{ steps.ver.outputs.v }}
           body: |
-            **Curvy ${{ steps.ver.outputs.v }}** — Chromium browser with a built-in ad blocker, free VPN/proxy and tab sleeping.
+            **Curvy ${{ steps.ver.outputs.v }}** — Chromium browser with a built-in ad blocker, PDF/Word/Excel editors, add-ons and a sandboxed, hardened core.
 
             * `Curvy-${{ steps.ver.outputs.v }}-x64.exe` — installer (Start menu + desktop shortcut)
             * `Curvy-${{ steps.ver.outputs.v }}-portable.exe` — runs without installing
 
-            Windows SmartScreen shows a warning on first run because the app is not code-signed: click **More info → Run anyway**.
-          files: dist/*.exe
+            Windows SmartScreen shows a warning on first run because this build is not code-signed: click **More info → Run anyway**. See `docs/CODE-SIGNING.md` for the free ways to fix that.
+          files: |
+            dist/*.exe
+            dist/latest.yml
+            dist/*.blockmap
           draft: false
           prerelease: false
         env:
