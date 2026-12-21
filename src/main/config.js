@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS = {
   blockThirdPartyCookies: true,
   doNotTrack: true,
   clearOnExit: false,
-  httpsOnly: false,
+  httpsOnly: true,
   tabSleep: true,
   tabSleepMinutes: 20,
   askBeforeDownload: false,
@@ -57,6 +57,6 @@ const DEFAULT_SETTINGS = {
   customFilterUrl: 'https://easylist.to/easylist/easylist.txt'
 };
 
-const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'doc', 'print', 'addons'];
+const INTERNAL_PAGES = ['newtab', 'history', 'bookmarks', 'downloads', 'settings', 'about', 'pdf', 'sheet', 'doc', 'print', 'addons', 'insecure'];
 
 module.exports = { BRAND, PATHS, SEARCH_ENGINES, DEFAULT_SETTINGS, INTERNAL_PAGES };

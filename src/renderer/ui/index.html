@@ -49,9 +49,9 @@
       <svg viewBox="0 0 24 24"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg>
       <span id="media-count">0</span>
     </button>
-    <button id="vpn-btn" class="pill" title="Free VPN / proxy">
+    <button id="vpn-btn" class="pill" title="Proxy">
       <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3.5 3 14 0 18-3-4-3-14.5 0-18z"/></svg>
-      <span id="vpn-label">VPN</span>
+      <span id="vpn-label">Direct</span>
     </button>
     <button id="addons-btn" class="icon-btn" title="Add-ons"><svg viewBox="0 0 24 24"><path d="M10 4a2 2 0 014 0v1h3a1 1 0 011 1v3h1a2 2 0 010 4h-1v3a1 1 0 01-1 1h-3v-1a2 2 0 00-4 0v1H6a1 1 0 01-1-1v-3H4a2 2 0 010-4h1V6a1 1 0 011-1h4z"/></svg></button>
     <button id="menu-btn" class="icon-btn" title="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -79,7 +79,7 @@
     <button class="side-btn" id="side-bookmarks" title="Bookmarks"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg></button>
     <button class="side-btn" data-page="history" title="History"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></button>
     <button class="side-btn" data-page="downloads" title="Downloads"><svg viewBox="0 0 24 24"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg></button>
-    <button class="side-btn" id="side-vpn" title="VPN"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
+    <button class="side-btn" id="side-vpn" title="Proxy"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></button>
     <div class="side-spacer"></div>
     <button class="side-btn" id="side-private" title="New private window"><svg viewBox="0 0 24 24"><path d="M3 11h18M6 11l1.5-4h9L18 11M7 15h3M14 15h3"/><circle cx="7.5" cy="15" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
     <button class="side-btn" data-page="settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
@@ -141,18 +141,12 @@
 </div>
 
 <div id="vpnpanel" class="panel">
-  <div class="panel-head"><strong>VPN / Proxy</strong><span id="vpn-state" class="badge off">Off</span></div>
-  <p class="muted tiny" id="vpn-note">Free public proxies change your IP. They are run by strangers — great for unblocking, not for banking.</p>
+  <div class="panel-head"><strong>Proxy</strong><span id="vpn-state" class="badge off">Off</span></div>
+  <p class="muted tiny" id="vpn-note">Curvy no longer ships free public proxy servers &mdash; those are run by strangers who can read and change your traffic. Only a proxy you set up yourself is offered here.</p>
   <div class="seg">
     <button class="seg-btn" data-mode="off">Off</button>
-    <button class="seg-btn" data-mode="free">Free</button>
     <button class="seg-btn" data-mode="tor">Tor</button>
-    <button class="seg-btn" data-mode="custom">Custom</button>
-  </div>
-  <div id="vpn-free" class="vpn-sec">
-    <button id="vpn-scan" class="btn">Find free servers</button>
-    <div id="vpn-progress" class="muted tiny"></div>
-    <div id="vpn-list"></div>
+    <button class="seg-btn" data-mode="custom">My proxy</button>
   </div>
   <div id="vpn-custom" class="vpn-sec">
     <div class="field-row">
@@ -161,6 +155,7 @@
       <input id="vpn-port" placeholder="port" style="max-width:72px">
     </div>
     <button id="vpn-connect" class="btn">Connect</button>
+    <p class="muted tiny">Your own server, or the SOCKS5 endpoint your paid VPN gave you.</p>
   </div>
   <div class="panel-foot">
     <button id="vpn-checkip" class="btn ghost">Check my IP</button>

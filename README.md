@@ -14,8 +14,8 @@ The Windows installer is built automatically on GitHub — you don't need Node.j
 2. Click the latest **Build Windows installer** run.
 3. Scroll to **Artifacts** and download **Curvy-Windows**.
 4. Unzip it — inside you get:
-   * `Curvy-1.4.0-x64.exe` — normal installer (Start menu + desktop shortcut)
-   * `Curvy-1.4.0-portable.exe` — runs without installing
+   * `Curvy-1.5.0-x64.exe` — normal installer (Start menu + desktop shortcut)
+   * `Curvy-1.5.0-portable.exe` — runs without installing
 
 > Windows SmartScreen will show *"Windows protected your PC"* the first time, because the app is not code-signed.
 > Click **More info → Run anyway**. (To remove that warning permanently you need a paid code-signing certificate.)
@@ -82,16 +82,19 @@ Word, Excel and PDF files you open from the web go straight into these editors. 
 - Private windows use a separate in-memory session, wiped on close
 - **Zero telemetry** — Curvy sends nothing anywhere
 
-### Free VPN / proxy
-A real VPN needs paid servers, so Curvy gives you the practical part — changing your IP — for free, three ways:
+### Security
+- **Sandboxed pages** — every tab runs in its own process with no access to your files, your settings or Windows itself
+- **Nothing reachable from a web page** — Curvy checks which page sent every internal message and refuses the ones that did not come from its own UI; web pages are also blocked from navigating or embedding their way into `curvy://` pages
+- **No clicking through a bad certificate** — an HTTPS chain that does not verify is refused outright, with no "continue anyway"
+- **HTTPS first** — plain `http` pages are upgraded, and if no secure version exists Curvy explains the risk before loading it (Settings → Security)
+- **Download warnings** — anything Windows would execute (`.exe`, `.msi`, `.bat`, `.ps1`, `.scr`, …) has to be confirmed before it is kept, and again before it is opened
+- **No debugging port in a release build** — a packaged Curvy refuses to start with remote debugging enabled, so nothing else on the machine can drive your signed-in browser
+- **Zero telemetry** — Curvy has no server of its own and sends nothing anywhere
 
-| Mode | What it does |
-|---|---|
-| **Free** | Fetches public SOCKS5 proxy lists, speed-tests them and connects to the fastest working one |
-| **Tor** | Routes through the Tor network if the Tor Browser is installed on your PC |
-| **Custom** | Any SOCKS4/SOCKS5/HTTP proxy or paid VPN endpoint you own |
-
-Public proxies are run by strangers: great for unblocking a site or hiding your IP, **not** for banking or logging into important accounts.
+### Proxy
+- **Free public proxies were removed in 1.5.0.** They were run by strangers who could read and rewrite anything that was not HTTPS — the opposite of what a privacy browser should do.
+- **Your own proxy** — SOCKS5/SOCKS4/HTTP endpoint you entered yourself, e.g. from a paid VPN
+- **Tor** — used if you have installed Tor on the machine yourself
 
 ### Performance
 - **Tab sleeping** — idle tabs are suspended after N minutes to free RAM, and reload when you return
@@ -148,7 +151,9 @@ src/
     catalogue.json curated add-on list (safe to edit)
     webrequest.js  single webRequest hub shared by every module
     print.js       print preview + printer handling
-    vpn.js         proxy / free-server / Tor engine
+    vpn.js         proxy / Tor engine (no public proxy lists)
+    security.js    sandbox presets, IPC sender checks, navigation and
+                   download rules, HTTPS-first
     store.js       JSON storage (settings, history, bookmarks, downloads, session)
     ipc.js         all IPC handlers
     config.js      brand colours + defaults  <-- change branding here
@@ -160,6 +165,26 @@ src/
     pages/         curvy://newtab, history, bookmarks, downloads, settings,
                    about, pdf, doc, sheet, print, addons
 ```
+
+## Signing the installer
+
+Windows warns about any installer it does not recognise. Curvy ships
+two free ways to fix that:
+
+- **For a closed group** — create your own certificate once with
+  `scripts/make-cert.ps1`, sign each release with `scripts/sign.ps1`,
+  and give members `curvy-public.cer` plus
+  [docs/MEMBER-INSTALL.md](docs/MEMBER-INSTALL.md). After a one-time
+  install they stop seeing "Unknown publisher".
+- **For a public release** — apply to the SignPath Foundation's free
+  programme for open-source projects. The policy page they require is
+  [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md).
+
+What each route does and does not achieve, including why SmartScreen is
+a separate problem from the signature, is written out in
+[docs/CODE-SIGNING.md](docs/CODE-SIGNING.md).
+
+The signing key never belongs in this repository or in CI secrets.
 
 ## Theme
 

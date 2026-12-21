@@ -49,9 +49,21 @@ function paintVPN(v) {
   bind('showBookmarksBar', 'showBookmarksBar', 'check');
   bind('videoDownloader', 'videoDownloader', 'check');
   bind('ytdlpEnabled', 'ytdlpEnabled', 'check');
+  bind('httpsOnly', 'httpsOnly', 'check');
   bind('pdfViewer', 'pdfViewer', 'check');
   bind('docEditor', 'docEditor', 'check');
   bind('extensionsEnabled', 'extensionsEnabled', 'check');
+  api.securityReport().then((r) => {
+    document.getElementById('secinfo').textContent =
+      'Every page runs in a sandboxed process with no access to your files or to Windows. '
+      + 'Curvy blocks web pages from reaching its own internal pages, refuses invalid certificates, '
+      + 'and asks before keeping a downloaded file that can run programs.';
+    const n = (r.blockedCalls || []).length;
+    if (n) {
+      document.getElementById('secblocked').textContent =
+        n + ' attempt' + (n === 1 ? '' : 's') + ' blocked, most recently from ' + r.blockedCalls[n - 1].url;
+    }
+  }).catch(() => {});
   document.getElementById('newdoc').onclick = () => api.go('curvy://doc');
   document.getElementById('openaddons').onclick = () => api.go('curvy://addons');
 
@@ -94,37 +106,6 @@ function paintVPN(v) {
     await api.vpnSet('off');
     paintVPN(await api.vpnStatus());
   };
-
-  document.getElementById('scan').onclick = async (e) => {
-    e.target.disabled = true;
-    e.target.textContent = 'Scanning…';
-    const box = document.getElementById('srvlist');
-    box.innerHTML = '';
-    const list = await api.vpnFind('socks5');
-    e.target.disabled = false;
-    e.target.textContent = 'Find servers';
-    if (!list.length) { box.innerHTML = '<div class="field"><div class="hint">No working server found right now — try again.</div></div>'; return; }
-    for (const srv of list) {
-      const row = document.createElement('div');
-      row.className = 'field';
-      row.innerHTML = '<div><div class="lab">' + srv.host + ':' + srv.port + '</div><div class="hint">' + srv.ms + ' ms · SOCKS5</div></div>';
-      const btn = document.createElement('button');
-      btn.className = 'btn';
-      btn.textContent = 'Connect';
-      btn.onclick = async () => {
-        btn.textContent = '...';
-        const r = await api.vpnSet('free', srv);
-        btn.textContent = r.ok ? 'Connected' : 'Failed';
-        paintVPN(await api.vpnStatus());
-      };
-      row.appendChild(btn);
-      box.appendChild(row);
-    }
-  };
-
-  api.onVpnProgress((p) => {
-    document.getElementById('scan').textContent = 'Testing ' + p.tested + '/' + p.total;
-  });
 
   document.getElementById('cleardata').onclick = async (e) => {
     e.target.textContent = 'Clearing…';

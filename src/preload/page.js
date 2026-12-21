@@ -34,7 +34,6 @@ if (isInternal) {
     updateFilters: () => invoke('adblock:update'),
     vpnStatus: () => invoke('vpn:status'),
     vpnSet: (mode, cfg) => invoke('vpn:set', mode, cfg),
-    vpnFind: (type) => invoke('vpn:find', type),
     vpnIP: () => invoke('vpn:ip'),
     mediaHelper: () => invoke('media:helper'),
     mediaUpdateHelper: () => invoke('media:update-helper'),
@@ -63,12 +62,13 @@ if (isInternal) {
     addonsOpenPage: (slug, which) => invoke('addons:open-page', slug, which),
     addonsClosePopup: () => invoke('addons:close-popup'),
     addonsFolder: () => invoke('addons:folder'),
+    allowHttp: (url) => invoke('security:allow-http', url),
+    securityReport: () => invoke('security:report'),
     appInfo: () => invoke('app:info'),
     openExternal: (url) => invoke('app:open-external', url),
     onDownloads: (fn) => on('curvy:downloads', fn),
     onSettings: (fn) => on('curvy:settings', fn),
     onBookmarks: (fn) => on('curvy:bookmarks', fn),
-    onVpnProgress: (fn) => on('curvy:vpn-progress', fn)
   });
 }
 

@@ -28,12 +28,18 @@
     <div class="field"><div><div class="lab">Filter lists</div><div class="hint" id="filterinfo">—</div></div><button class="btn ghost" id="updatefilters">Update now</button></div>
   </div>
 
-  <div class="section-title">VPN / proxy</div>
+  <div class="section-title">Security</div>
+  <div class="card">
+    <div class="field"><div><div class="lab">Always try HTTPS first</div><div class="hint">Plain http pages can be read and rewritten by anyone on your network. Curvy asks before loading one.</div></div><input type="checkbox" class="sw" id="httpsOnly"></div>
+    <div class="field"><div><div class="lab">How Curvy protects this PC</div><div class="hint" id="secinfo">—</div></div></div>
+    <div class="field"><div><div class="lab">Blocked internal calls</div><div class="hint" id="secblocked">None. Web pages have not tried to reach Curvy's internals.</div></div></div>
+  </div>
+
+  <div class="section-title">Proxy</div>
   <div class="card">
     <div class="field"><div><div class="lab">Status</div><div class="hint" id="vpninfo">—</div></div><button class="btn ghost" id="checkip">Check my IP</button></div>
-    <div class="field"><div><div class="lab">Free servers</div><div class="hint">Find and connect to a free public SOCKS5 proxy</div></div><button class="btn" id="scan">Find servers</button></div>
-    <div id="srvlist"></div>
     <div class="field"><div><div class="lab">Turn off</div><div class="hint">Use a direct connection</div></div><button class="btn ghost" id="vpnoff">Disconnect</button></div>
+    <div class="field"><div><div class="lab">Free public proxies were removed in 1.5.0</div><div class="hint">They are run by strangers who can read and change anything that is not HTTPS. Set up your own proxy from the toolbar if you need one.</div></div></div>
   </div>
 
   <div class="section-title">Video downloader</div>

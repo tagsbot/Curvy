@@ -1,42 +1,33 @@
 'use strict';
-const { session, net } = require('electron');
+const { session } = require('electron');
 const store = require('./store');
+const { Socket: netSocket } = require('net');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+const { spawn } = require('child_process');
 
 /* ------------------------------------------------------------------
-   "Free VPN" layer.
+   Proxy layer.
 
-   Honest design note: a real VPN needs servers, which cost money. So
-   Curvy instead ships a proxy engine that gives you the practical part
-   of a VPN -- changing/hiding your IP -- for free:
+   Curvy used to ship a "free VPN" that picked a public SOCKS5 server
+   from open proxy lists. That was removed in 1.5.0 on purpose: those
+   servers are run by strangers, they see every connection you make,
+   and they can tamper with anything that is not HTTPS. No amount of
+   convenience is worth handing a stranger your traffic.
 
-     off     : direct connection
-     free    : pick a free public SOCKS5/HTTP proxy from public lists
-     custom  : your own proxy / paid VPN SOCKS5 endpoint
-     tor     : route through a local Tor instance if Tor is installed
+   What is left is only what you control yourself:
 
-   Public proxies are free but operated by strangers: good for changing
-   your IP / unblocking a site, not for banking or logging in.
+     off     : direct connection (the default)
+     custom  : a proxy you entered yourself, e.g. your own paid VPN
+     tor     : a Tor instance that you installed on this machine
+
+   Nothing here fetches a server list from the internet.
 ------------------------------------------------------------------- */
-
-const SOURCES = {
-  socks5: [
-    'https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/socks5.txt',
-    'https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/socks5.txt',
-    'https://api.proxyscrape.com/v2/?request=getproxies&protocol=socks5&timeout=5000&country=all'
-  ],
-  http: [
-    'https://raw.githubusercontent.com/monosans/proxy-list/main/proxies/http.txt',
-    'https://raw.githubusercontent.com/TheSpeedX/PROXY-List/master/http.txt'
-  ]
-};
-
-const TEST_URL = 'https://www.gstatic.com/generate_204';
 
 const state = {
   mode: 'off',
-  active: null,        // { type, host, port, label }
-  candidates: [],
-  testing: false
+  active: null         // { type, host, port, label }
 };
 
 function rulesFor(cfg) {
@@ -69,91 +60,6 @@ async function applyAll() {
 }
 
 /* ------------------------- fetching free proxies ------------------- */
-function parseList(text) {
-  const out = [];
-  for (const line of text.split('\n')) {
-    const m = line.trim().match(/^(?:socks5:\/\/|http:\/\/)?((?:\d{1,3}\.){3}\d{1,3}):(\d{2,5})$/);
-    if (m) out.push({ host: m[1], port: Number(m[2]) });
-  }
-  return out;
-}
-
-async function fetchCandidates(type = 'socks5', max = 60) {
-  const urls = SOURCES[type] || SOURCES.socks5;
-  const found = [];
-  for (const url of urls) {
-    try {
-      const res = await net.fetch(url);
-      if (!res.ok) continue;
-      const list = parseList(await res.text());
-      for (const p of list) {
-        if (!found.some((f) => f.host === p.host && f.port === p.port)) found.push(Object.assign({ type }, p));
-      }
-      if (found.length >= max * 4) break;
-    } catch (e) { /* try next source */ }
-  }
-  // shuffle so everyone doesn't hammer the same first entries
-  for (let i = found.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [found[i], found[j]] = [found[j], found[i]];
-  }
-  state.candidates = found.slice(0, max * 4);
-  return state.candidates;
-}
-
-/* Test one proxy by routing a tiny request through a scratch session. */
-let testSeq = 0;
-async function testProxy(cfg, timeoutMs = 6000) {
-  const ses = session.fromPartition('curvy-proxytest-' + (++testSeq), { cache: false });
-  const started = Date.now();
-  try {
-    await ses.setProxy({ proxyRules: rulesFor(cfg) });
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const res = await ses.fetch(TEST_URL, { signal: controller.signal, cache: 'no-store' });
-    clearTimeout(timer);
-    if (res.status >= 200 && res.status < 400) {
-      return { ok: true, ms: Date.now() - started };
-    }
-    return { ok: false };
-  } catch (e) {
-    return { ok: false };
-  } finally {
-    try { await ses.clearStorageData(); } catch (e) {}
-  }
-}
-
-/* Try candidates a few at a time, return the working ones (fastest first). */
-async function findWorking(type = 'socks5', want = 5, onProgress) {
-  state.testing = true;
-  try {
-    if (!state.candidates.length || state.candidates[0].type !== type) await fetchCandidates(type);
-    const working = [];
-    const batch = 10;
-    for (let i = 0; i < state.candidates.length && working.length < want; i += batch) {
-      const slice = state.candidates.slice(i, i + batch);
-      const results = await Promise.all(slice.map((c) => testProxy(c)));
-      results.forEach((r, k) => {
-        if (r.ok) working.push(Object.assign({}, slice[k], { ms: r.ms }));
-      });
-      if (onProgress) onProgress({ tested: Math.min(i + batch, state.candidates.length), total: state.candidates.length, found: working.length });
-    }
-    working.sort((a, b) => a.ms - b.ms);
-    return working;
-  } finally {
-    state.testing = false;
-  }
-}
-
-/* ------------------------------- Tor -------------------------------- */
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
-const { spawn } = require('child_process');
-
-let torProc = null;
-const TOR_SOCKS_PORT = 9150;   // Tor Browser's default SOCKS port
-
 function torPaths() {
   const home = os.homedir();
   if (process.platform === 'win32') {
@@ -174,8 +80,18 @@ function findTor() {
   return null;
 }
 
+/* Is something already listening on Tor's SOCKS port on this machine?
+   A plain local TCP connect - no traffic leaves the computer. */
 function torRunning() {
-  return testProxy({ type: 'socks5', host: '127.0.0.1', port: TOR_SOCKS_PORT }, 4000);
+  return new Promise((resolve) => {
+    const sock = new netSocket();
+    const done = (ok) => { try { sock.destroy(); } catch (e) {} resolve({ ok }); };
+    sock.setTimeout(1500);
+    sock.once('connect', () => done(true));
+    sock.once('timeout', () => done(false));
+    sock.once('error', () => done(false));
+    sock.connect(TOR_SOCKS_PORT, '127.0.0.1');
+  });
 }
 
 async function startTor() {
@@ -228,7 +144,8 @@ async function setMode(mode, cfg) {
   } else {
     if (!cfg || !cfg.host || !cfg.port) return { ok: false, error: 'Proxy host and port required' };
     stopTor();
-    state.mode = mode;                       // 'free' | 'custom'
+    if (mode !== 'custom') return { ok: false, error: 'Unknown proxy mode' };
+    state.mode = 'custom';
     state.active = {
       type: cfg.type || 'socks5',
       host: cfg.host,
@@ -256,9 +173,8 @@ function status() {
   return {
     mode: state.mode,
     active: state.active,
-    testing: state.testing,
     torAvailable: !!findTor()
   };
 }
 
-module.exports = { track, applyAll, setMode, status, findWorking, fetchCandidates, testProxy, currentIP, stopTor };
+module.exports = { track, applyAll, setMode, status, currentIP, stopTor };

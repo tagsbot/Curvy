@@ -112,6 +112,14 @@ async function saveFile(win, { data, name, targetPath, saveAs }) {
 }
 
 function revealFile(p) { if (p) shell.showItemInFolder(p); }
-function openExternally(p) { if (p) shell.openPath(p); }
+/* Only hand a file to Windows if the user opened or saved it through
+   Curvy in this run. Otherwise this call is a way to launch anything
+   on the machine. */
+function openExternally(p) {
+  if (!p) return { ok: false };
+  if (!isAllowed(p)) return { ok: false, error: 'This file was not opened through Curvy' };
+  shell.openPath(p);
+  return { ok: true };
+}
 
 module.exports = { openDialog, readSource, saveFile, pageFor, allow, isAllowed, localPathOf, revealFile, openExternally };

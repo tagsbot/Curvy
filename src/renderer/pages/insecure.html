@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Not encrypted</title>
+<link rel="stylesheet" href="pages.css">
+<style>
+.shield{width:54px;height:54px;margin-bottom:18px}
+.host{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;color:var(--text);
+  background:var(--bg-3);border:1px solid var(--line);border-radius:8px;padding:7px 12px;display:inline-block}
+.mid{max-width:620px;margin:0 auto;padding:70px 24px;text-align:left}
+.mid h1{font-size:23px;margin:0 0 12px}
+.mid p{color:var(--muted);line-height:1.7;font-size:13.5px}
+.row{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.small{font-size:12px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+</style>
+<script src="theme.js" defer></script>
+</head>
+<body>
+<div class="mid">
+  <svg class="shield" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="1.6"
+       stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M12 9v4"/><path d="M12 16h.01"/>
+  </svg>
+  <h1>This site does not use encryption</h1>
+  <p id="why">Curvy tried to reach <span class="host" id="host">this site</span> over a secure connection and it was not available.</p>
+  <p>Without encryption, anyone sharing your network &mdash; the wifi in a cafe, a hotel, your office, or your internet provider &mdash; can read every page you open here and change what you see before it reaches you. Never type a password, a card number or anything private on a page like this.</p>
+  <div class="row">
+    <button class="btn" id="back">Go back</button>
+    <button class="btn ghost" id="go">Continue without encryption</button>
+  </div>
+  <p class="small">Continuing applies to this site only, and only until you close Curvy. You can turn this check off completely under <b>Settings &rarr; Security</b>.</p>
+</div>
+<script src="insecure.js"></script>
+</body></html>

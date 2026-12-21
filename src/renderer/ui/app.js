@@ -167,7 +167,7 @@ function renderToolbar() {
   const vmode = S.vpn.mode;
   const on = vmode && vmode !== 'off';
   $('#vpn-btn').classList.toggle('on', !!on);
-  $('#vpn-label').textContent = on ? (vmode === 'tor' ? 'Tor' : 'VPN on') : 'VPN';
+  $('#vpn-label').textContent = on ? (vmode === 'tor' ? 'Tor' : 'Proxy on') : 'Direct';
   $('#side-vpn').classList.toggle('on', !!on);
 }
 
@@ -449,64 +449,37 @@ $('#btn-updatefilters').onclick = async () => {
   $('#filter-info').textContent = r.ok ? ('Updated · ' + r.rules + ' extra rules') : ('Failed: ' + r.error);
 };
 
-/* ------------------------------ VPN ---------------------------- */
+/* ----------------------------- Proxy --------------------------- */
 function openVPN() {
   const mode = S.vpn.mode || 'off';
   document.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
-  $('#vpn-free').classList.toggle('open', mode === 'free');
   $('#vpn-custom').classList.toggle('open', mode === 'custom');
   const active = S.vpn.active;
   $('#vpn-state').textContent = mode === 'off' ? 'Off' : (active ? active.label : mode);
   $('#vpn-state').className = 'badge ' + (mode === 'off' ? 'off' : 'on');
   $('#vpn-note').textContent = mode === 'tor'
-    ? 'Tor is free and strongly private, but slower. Needs the Tor Browser installed.'
-    : 'Free public proxies change your IP. They are run by strangers — great for unblocking, not for banking.';
+    ? 'Tor is free and strongly private, but slower. It needs Tor installed on this computer.'
+    : 'Curvy no longer ships free public proxy servers \u2014 those are run by strangers who can read and change your traffic. Only a proxy you set up yourself is offered here.';
   openPanel('#vpnpanel');
 }
 
 document.querySelectorAll('.seg-btn').forEach((b) => {
   b.onclick = async () => {
     const mode = b.dataset.mode;
-    if (mode === 'free' || mode === 'custom') {
-      S.vpn.mode = mode === S.vpn.mode ? mode : S.vpn.mode;
+    if (mode === 'custom') {
       document.querySelectorAll('.seg-btn').forEach((x) => x.classList.toggle('on', x.dataset.mode === mode));
-      $('#vpn-free').classList.toggle('open', mode === 'free');
-      $('#vpn-custom').classList.toggle('open', mode === 'custom');
+      $('#vpn-custom').classList.add('open');
       positionPanels();
       return;
     }
     const r = await window.curvy.vpnSet(mode);
     if (!r.ok) { toast(r.error || 'Could not switch'); }
-    else toast(mode === 'off' ? 'VPN off' : 'Connected via ' + mode);
+    else toast(mode === 'off' ? 'Direct connection' : 'Connected via ' + mode);
     S.vpn = await window.curvy.vpnStatus();
     openVPN();
     renderToolbar();
   };
 });
-
-$('#vpn-scan').onclick = async () => {
-  $('#vpn-scan').disabled = true;
-  $('#vpn-list').innerHTML = '';
-  $('#vpn-progress').textContent = 'Fetching free server list…';
-  const list = await window.curvy.vpnFind('socks5');
-  $('#vpn-scan').disabled = false;
-  $('#vpn-progress').textContent = list.length ? list.length + ' working servers found' : 'No working server found — try again';
-  const box = $('#vpn-list');
-  box.innerHTML = '';
-  for (const srv of list) {
-    const row = el('div', 'srv');
-    row.innerHTML = '<b>' + srv.host + ':' + srv.port + '</b><span class="ms">' + srv.ms + ' ms</span>';
-    row.onclick = async () => {
-      const r = await window.curvy.vpnSet('free', srv);
-      toast(r.ok ? 'Connected: ' + srv.host : (r.error || 'Failed'));
-      S.vpn = await window.curvy.vpnStatus();
-      openVPN();
-      renderToolbar();
-    };
-    box.appendChild(row);
-  }
-  positionPanels();
-};
 
 $('#vpn-connect').onclick = async () => {
   const cfg = { type: $('#vpn-type').value, host: $('#vpn-host').value.trim(), port: $('#vpn-port').value.trim() };
@@ -524,9 +497,6 @@ $('#vpn-checkip').onclick = async () => {
   $('#vpn-ip').textContent = r.ok ? 'Your IP: ' + r.ip : 'Could not check';
 };
 
-window.curvy.onVpnProgress((p) => {
-  $('#vpn-progress').textContent = 'Testing ' + p.tested + '/' + p.total + ' · ' + p.found + ' working';
-});
 
 /* ------------------------- video downloader -------------------- */
 const fmtSize = (b) => {

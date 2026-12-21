@@ -81,7 +81,6 @@ contextBridge.exposeInMainWorld('curvy', {
   updateFilters: () => invoke('adblock:update'),
   vpnStatus: () => invoke('vpn:status'),
   vpnSet: (mode, cfg) => invoke('vpn:set', mode, cfg),
-  vpnFind: (type) => invoke('vpn:find', type),
   vpnIP: () => invoke('vpn:ip'),
 
   /* video downloader */
@@ -106,7 +105,6 @@ contextBridge.exposeInMainWorld('curvy', {
   onBookmarkShortcut: (fn) => on('curvy:bookmark', fn),
   onToggleBookmarksBar: (fn) => on('curvy:toggle-bookmarks-bar', fn),
   onEscape: (fn) => on('curvy:escape', fn),
-  onVpnProgress: (fn) => on('curvy:vpn-progress', fn),
   onDownloads: (fn) => on('curvy:downloads', fn),
   onOpenFile: (fn) => on('curvy:open-file', fn),
   onPrint: (fn) => on('curvy:print', fn),

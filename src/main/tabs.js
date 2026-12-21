@@ -3,6 +3,7 @@ const path = require('path');
 const { BaseWindow, WebContentsView, Menu, clipboard, shell, dialog, session, nativeImage } = require('electron');
 const { BRAND, PATHS, SEARCH_ENGINES } = require('./config');
 const store = require('./store');
+const security = require('./security');
 const blocker = require('./blocker');
 const vpn = require('./vpn');
 const media = require('./media');
@@ -55,21 +56,21 @@ class Tab {
 
   createView() {
     const view = new WebContentsView({
-      webPreferences: {
+      webPreferences: security.webPrefs({
         preload: path.join(PATHS.preload, 'page.js'),
-        contextIsolation: true,
-        nodeIntegration: false,
-        sandbox: false,
         session: this.win.session,
         scrollBounce: true,
         backgroundThrottling: true
-      }
+      })
     });
     this.view = view;
     const wc = view.webContents;
     this.wcId = wc.id;
 
+    security.guardNavigation(wc);
+
     wc.setWindowOpenHandler(({ url, disposition }) => {
+      if (!security.navigationAllowed(wc.getURL(), url)) return { action: 'deny' };
       if (disposition === 'new-window') {
         createWindow({ urls: [url], incognito: this.win.incognito });
       } else {
@@ -108,6 +109,14 @@ class Tab {
     });
     wc.on('did-fail-load', (e, code, desc, url, isMainFrame) => {
       if (!isMainFrame || code === -3) return;
+      /* If this was an https address Curvy substituted for a plain http
+         one, the site simply has no secure version. Explain that rather
+         than showing a generic failure. */
+      const original = security.originalHttpFor(url);
+      if (original) {
+        wc.loadURL('curvy://insecure/?url=' + encodeURIComponent(original)).catch(() => {});
+        return;
+      }
       const html = errorPage(url, desc, code);
       wc.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html)).catch(() => {});
     });
@@ -341,12 +350,10 @@ class CurvyWindow {
     });
 
     this.ui = new WebContentsView({
-      webPreferences: {
+      webPreferences: security.webPrefs({
         preload: path.join(PATHS.preload, 'ui.js'),
-        contextIsolation: true,
-        nodeIntegration: false,
         transparent: true
-      }
+      })
     });
     this.ui.setBackgroundColor('#00000000');
     this.win.contentView.addChildView(this.ui);
@@ -420,7 +427,7 @@ class CurvyWindow {
   showAddonPopup(slug, url) {
     this.hideAddonPopup();
     const view = new WebContentsView({
-      webPreferences: { contextIsolation: true, nodeIntegration: false, session: this.session }
+      webPreferences: security.webPrefs({ session: this.session })
     });
     this.popup = { slug, view };
     try { view.setBorderRadius(12); } catch (e) { /* older Electron */ }

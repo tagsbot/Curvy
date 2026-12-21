@@ -1,5 +1,5 @@
 'use strict';
-const { ipcMain, app, shell, session, dialog, webContents } = require('electron');
+const { ipcMain: rawIpc, app, shell, session, dialog, webContents } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { BRAND, SEARCH_ENGINES } = require('./config');
@@ -11,6 +11,13 @@ const files = require('./files');
 const printer = require('./print');
 const addons = require('./addons');
 const tabsmod = require('./tabs');
+const security = require('./security');
+
+/* Every handler below is registered through this guard, so a web page
+   that somehow gets hold of the bridge still cannot call any of them.
+   See security.js - the check is on the URL of the frame that sent the
+   message, not on anything the renderer claims about itself. */
+const ipcMain = security.guardIpc(rawIpc);
 
 function win(event) {
   return tabsmod.windowFor(event.sender) || tabsmod.focusedWindow();
@@ -137,7 +144,28 @@ function register() {
   /* --------------------------- downloads -------------------------- */
   ipcMain.handle('downloads:list', () => store.getDownloads());
   ipcMain.handle('downloads:clear', () => { store.clearDownloads(); broadcastAll('curvy:downloads', []); return []; });
-  ipcMain.handle('download:open', (e, file) => shell.openPath(file));
+  ipcMain.handle('download:open', (e, file) => {
+    /* only files Curvy itself downloaded, and never an installer
+       without asking first */
+    const known = store.getDownloads().some((d) => d.path && d.path === file);
+    if (!known) return { ok: false, error: 'Curvy did not download this file' };
+    if (security.isRiskyDownload(file)) {
+      const w = win(e);
+      const choice = dialog.showMessageBoxSync(w ? w.win : null, {
+        type: 'warning',
+        buttons: ['Cancel', 'Open anyway'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+        title: 'This file can run programs on your PC',
+        message: require('path').basename(file),
+        detail: 'Opening it will let it change files and settings on this computer. Only do this if you trust where it came from.'
+      });
+      if (choice !== 1) return { ok: false, cancelled: true };
+    }
+    shell.openPath(file);
+    return { ok: true };
+  });
   ipcMain.handle('download:control', (e, id, action) => {
     // a browser download first, then a yt-dlp / ffmpeg job
     let handled = false;
@@ -220,13 +248,6 @@ function register() {
     const r = await vpn.setMode(mode, cfg);
     refreshAll();
     return r;
-  });
-  ipcMain.handle('vpn:find', async (e, type) => {
-    const sender = e.sender;
-    const list = await vpn.findWorking(type || 'socks5', 5, (p) => {
-      if (!sender.isDestroyed()) sender.send('curvy:vpn-progress', p);
-    });
-    return list;
   });
   ipcMain.handle('vpn:ip', () => vpn.currentIP());
 
@@ -363,6 +384,17 @@ function register() {
     return { ok: true };
   });
   ipcMain.handle('addons:folder', () => { shell.openPath(addons.dir()); });
+
+  /* ----------------------------- security ------------------------- */
+  ipcMain.handle('security:allow-http', (e, url) => {
+    try { security.allowHttpFor(new URL(url).hostname); return { ok: true }; }
+    catch (err) { return { ok: false, error: 'bad url' }; }
+  });
+  ipcMain.handle('security:report', () => ({
+    settings: store.getSettings(),
+    blockedCalls: security.blockedCalls(),
+    sandboxed: true
+  }));
 
   /* ------------------------------ app ----------------------------- */
   ipcMain.handle('app:info', () => ({

@@ -9,11 +9,24 @@ const vpn = require('./vpn');
 const media = require('./media');
 const files = require('./files');
 const hub = require('./webrequest');
+const security = require('./security');
 const addons = require('./addons');
 const tabsmod = require('./tabs');
 const ipc = require('./ipc');
 
 app.setName(BRAND.name);
+
+/* A packaged Curvy must never run with a debugging port open: anything
+   else on the machine could then drive the browser and read every page
+   you are signed in to. */
+if (app.isPackaged) {
+  const risky = process.argv.slice(1).find((a) =>
+    /^--(remote-debugging-port|remote-debugging-pipe|inspect|inspect-brk|inspect-port|js-flags|remote-allow-origins)/i.test(a));
+  if (risky) {
+    console.error('[security] refusing to start with', risky);
+    app.exit(1);
+  }
+}
 
 /* Single instance: focus the existing window instead of starting twice */
 if (!app.requestSingleInstanceLock()) {
@@ -97,6 +110,25 @@ function wireDownloads(ses) {
   ses.on('will-download', (event, item, webContents) => {
     const id = Date.now() + '-' + Math.round(Math.random() * 1e5);
 
+    /* Anything Windows would run on a double-click gets a question
+       first. A drive-by download should never land silently in the
+       Downloads folder with a name the user never saw. */
+    if (security.isRiskyDownload(item.getFilename())) {
+      const parent = tabsmod.focusedWindow();
+      const choice = dialog.showMessageBoxSync(parent ? parent.win : null, {
+        type: 'warning',
+        buttons: ['Discard', 'Keep this file'],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true,
+        title: 'This file can run programs on your PC',
+        message: item.getFilename(),
+        detail: 'From: ' + String(item.getURL()).slice(0, 160) +
+          '\n\nThis kind of file can install software or change settings. Keep it only if you asked for it and you trust the site.'
+      });
+      if (choice !== 1) { item.cancel(); return; }
+    }
+
     // save straight to the Downloads folder unless the user wants to be asked
     if (!store.getSettings().askBeforeDownload) {
       try {
@@ -155,6 +187,15 @@ const DOC_ROUTES = [
   { ext: ['.docx'], page: 'doc', setting: 'docEditor' },
   { ext: ['.xlsx', '.xlsm', '.csv'], page: 'sheet', setting: 'docEditor' }
 ];
+
+function wireHttpsFirst(ses) {
+  hub.onBeforeRequest(ses, (details) => {
+    if (details.resourceType !== 'mainFrame') return null;
+    if (!store.getSettings().httpsOnly) return null;
+    const up = security.upgradeUrl(details.url);
+    return up ? { redirectURL: up } : null;
+  });
+}
 
 function wirePdfViewer(ses) {
   hub.onBeforeRequest(ses, (details) => {
@@ -265,6 +306,7 @@ app.whenReady().then(async () => {
   });
   vpn.track(ses);
   wireDownloads(ses);
+  wireHttpsFirst(ses);
   wirePdfViewer(ses);
   wirePermissions(ses);
   wireShortcuts();
@@ -309,6 +351,21 @@ app.on('before-quit', async () => {
   }
   vpn.stopTor();
   store.flush();
+});
+
+/* A bad certificate is never waved through. There is no "continue
+   anyway" in Curvy: if the chain does not verify, the connection is
+   not trustworthy and the page does not load. */
+app.on('certificate-error', (event, wc, url, error, cert, callback) => {
+  event.preventDefault();
+  console.warn('[security] rejected certificate for', String(url).slice(0, 120), '-', error);
+  callback(false);
+});
+
+app.on('select-client-certificate', (event, wc, url, list, callback) => {
+  // do not auto-send a client certificate to a site that asks for one
+  event.preventDefault();
+  callback();
 });
 
 /* Keep renderers from navigating the shell away from the app */
