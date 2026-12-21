@@ -51,6 +51,20 @@
         <button class="btn" id="issue">Issue key</button>
         <button class="btn ghost" id="addmember">Issue and add to list</button>
       </div>
+      <div class="section-title" style="margin:22px 0 10px">Generate a batch for the portal</div>
+      <p class="hint">Makes many keys at once and saves them as one file. Upload that file to the portal's <b>Licence keys</b> page; it hands one out to each member who signs up. The name and id fields above are ignored for a batch.</p>
+      <div class="grid2">
+        <div><label>How many</label><input id="b-count" type="number" value="50" min="1" max="2000"></div>
+        <div><label>Id prefix</label><input id="b-prefix" value="m-"></div>
+        <div><label>Start numbering at</label><input id="b-start" type="number" value="1" min="1"></div>
+        <div><label>All expire on (optional)</label><input id="b-exp" type="date"></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="batch">Generate a batch</button>
+        <button class="btn ghost" id="savebatch">Save batch file</button>
+        <span class="hint" id="batchinfo" style="margin:0"></span>
+      </div>
+
       <label style="margin-top:16px">Licence key &mdash; send this to the member</label>
       <textarea id="keyout" rows="3" readonly placeholder="the key appears here"></textarea>
       <div class="row"><button class="btn ghost" id="copykey">Copy key</button></div>

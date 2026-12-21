@@ -178,6 +178,18 @@ src/
                    admin, insecure
 ```
 
+## Member portal
+
+`portal/` is the site behind **curvy.nisar.me**: invite-code
+registration, sign-in, a gated installer download and one licence key
+per member, plus an admin panel for codes, members, keys and builds.
+Plain PHP 8 and MySQL, so it uploads straight to ordinary hosting.
+Setup and the limits are in [portal/README.md](portal/README.md).
+
+The signing key stays on your own machine: keys are generated in
+`curvy://admin` as a batch and uploaded to the portal, which only
+hands them out.
+
 ## Signing the installer
 
 Windows warns about any installer it does not recognise. Curvy ships

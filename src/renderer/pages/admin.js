@@ -151,6 +151,47 @@ $('#loadmembers').onclick = async () => {
   } catch (e) { toast('That file is not a Curvy member list'); }
 };
 
+/* --------------------------- batches ------------------------------- */
+let batchFile = null;
+
+$('#batch').onclick = async () => {
+  if (!PRIV) { toast('Load your signing key first'); return; }
+  const count = Math.min(Math.max(Number($('#b-count').value) || 0, 1), 2000);
+  const prefix = ($('#b-prefix').value || 'm-').trim();
+  const start = Math.max(Number($('#b-start').value) || 1, 1);
+  const expVal = $('#b-exp').value;
+  const exp = expVal ? Math.floor(new Date(expVal + 'T23:59:59').getTime() / 1000) : null;
+  const policy = $('#m-policy').value.trim();
+  if (policy && !/^https:\/\//i.test(policy)) { toast('The policy URL must start with https://'); return; }
+
+  const width = String(start + count - 1).length < 4 ? 4 : String(start + count - 1).length;
+  const keys = [];
+  $('#batchinfo').textContent = 'Signing\u2026';
+  for (let i = 0; i < count; i++) {
+    const id = prefix + String(start + i).padStart(width, '0');
+    const claims = { n: 'Curvy member', id };
+    if (exp) claims.exp = exp;
+    if (policy) claims.p = policy;
+    const r = await api.adminIssue(PRIV, claims);
+    if (!r.ok) { toast(r.error || 'Signing failed'); $('#batchinfo').textContent = ''; return; }
+    keys.push(exp ? { id, key: r.key, exp } : { id, key: r.key });
+  }
+  batchFile = JSON.stringify({
+    batch: new Date().toISOString().slice(0, 10),
+    issued: Math.floor(Date.now() / 1000),
+    count: keys.length,
+    keys
+  }, null, 2);
+  $('#batchinfo').textContent = keys.length + ' keys ready \u2014 save the file and upload it to the portal';
+  toast(keys.length + ' keys generated');
+};
+
+$('#savebatch').onclick = async () => {
+  if (!batchFile) { toast('Generate a batch first'); return; }
+  const r = await api.adminSaveText('curvy-keys-' + new Date().toISOString().slice(0, 10) + '.json', batchFile);
+  if (r.ok) toast('Saved to ' + r.path);
+};
+
 /* ----------------------------- policy ------------------------------ */
 $('#buildpolicy').onclick = async () => {
   if (!PRIV) { toast('Load your signing key first'); return; }

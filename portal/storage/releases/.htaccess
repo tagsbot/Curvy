@@ -1,0 +1,7 @@
+# Nothing in here is served directly. Downloads go through download.php,
+# which checks that you are signed in first.
+Require all denied
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

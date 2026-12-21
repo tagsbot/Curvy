@@ -4,3 +4,7 @@ out/
 *.log
 .DS_Store
 Thumbs.db
+
+# portal runtime files - never commit these
+portal/inc/config.php
+portal/storage/releases/*.exe
